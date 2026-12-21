@@ -206,3 +206,66 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+
+-- ============================================================================
+-- 4. BACKFILL EXISTING USERS (IN CASE ACCOUNT WAS CREATED BEFORE MIGRATION)
+-- ============================================================================
+
+insert into public.profiles (id, email)
+select id, email from auth.users
+on conflict (id) do nothing;
+
+insert into public.sources (user_id, name, type, url_or_slug, is_active)
+select u.id, s.name, s.type, s.url_or_slug, s.is_active
+from auth.users u
+cross join (
+  values
+    (
+      'Google News — IB / M&A / PE Hiring',
+      'rss',
+      'https://news.google.com/rss/search?q=("Investment+Banking"+OR+"M%26A"+OR+"Private+Equity")+hiring+OR+analyst+OR+associate&hl=en-US&gl=US&ceid=US:en',
+      true
+    ),
+    (
+      'Stripe — Finance & CorpDev (Greenhouse)',
+      'ats_greenhouse',
+      'stripe',
+      true
+    ),
+    (
+      'Wealthfront — Finance & Investment (Lever)',
+      'ats_lever',
+      'wealthfront',
+      true
+    ),
+    (
+      'Reddit r/FinancialCareers Feed',
+      'rss',
+      'https://old.reddit.com/r/FinancialCareers/new/.rss',
+      false
+    ),
+    (
+      'Coinbase — Finance & Strategy (Greenhouse)',
+      'ats_greenhouse',
+      'coinbase',
+      false
+    ),
+    (
+      'Robinhood — Finance & Markets (Greenhouse)',
+      'ats_greenhouse',
+      'robinhood',
+      false
+    ),
+    (
+      'Brex — Finance & Strategy (Greenhouse)',
+      'ats_greenhouse',
+      'brex',
+      false
+    )
+) as s(name, type, url_or_slug, is_active)
+where not exists (
+  select 1 from public.sources existing where existing.user_id = u.id
+);
+
+-- Refresh PostgREST schema cache immediately
+notify pgrst, 'reload schema';

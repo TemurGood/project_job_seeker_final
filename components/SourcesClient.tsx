@@ -14,6 +14,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 import { PLAN_LIMITS, SAMPLE_LINKEDIN_ALERT_EMAIL } from "@/lib/constants";
 import type { Profile, Source } from "@/lib/types";
 
@@ -35,6 +36,7 @@ export default function SourcesClient({
   profile: Profile;
   initialSources: Source[];
 }) {
+  const { t } = useLanguage();
   const [sources, setSources] = useState<Source[]>(initialSources);
   const [banner, setBanner] = useState<{
     type: "success" | "error";
@@ -83,7 +85,10 @@ export default function SourcesClient({
     });
     const data = await res.json();
     if (!res.ok) {
-      setBanner({ type: "error", text: data.error || "Failed to update source" });
+      setBanner({
+        type: "error",
+        text: data.error || "Failed to update source",
+      });
       return;
     }
 
@@ -128,7 +133,7 @@ export default function SourcesClient({
       setRssUrl("");
       setBanner({
         type: "success",
-        text: "Custom RSS feed added successfully.",
+        text: t.sources.rssAddedSuccess,
       });
     } catch (err) {
       setBanner({
@@ -172,7 +177,7 @@ export default function SourcesClient({
       setAtsName("");
       setBanner({
         type: "success",
-        text: `Added ATS board "${cleanSlug}".`,
+        text: `${t.sources.atsAddedPrefix}: "${cleanSlug}"`,
       });
     } catch (err) {
       setBanner({
@@ -220,7 +225,7 @@ export default function SourcesClient({
       if (!res.ok) throw new Error(data.error || "Email parse failed");
 
       setEmailResult(
-        `MCP parse_linkedin_email_alert extracted ${data.parsedCount} role(s) → ${data.insertedCount} new role(s) scored & saved to your Radar Feed (${data.telegramSentCount || 0} Telegram alerts sent).`
+        `MCP parse_linkedin_email_alert: ${data.parsedCount} → ${data.insertedCount} new (${data.telegramSentCount || 0} Telegram)`
       );
     } catch (err) {
       setEmailResult(
@@ -235,14 +240,8 @@ export default function SourcesClient({
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-3 border-b border-slate-800/80 pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">
-            Sources &amp; MCP Server
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Manage live RSS feeds, public Greenhouse/Lever ATS boards, LinkedIn
-            email alerts, and inspect{" "}
-            <span className="font-mono text-emerald-400">/api/mcp</span> tools.
-          </p>
+          <h1 className="text-2xl font-bold text-white">{t.sources.title}</h1>
+          <p className="mt-1 text-sm text-slate-400">{t.sources.subtitle}</p>
         </div>
 
         <button
@@ -254,7 +253,7 @@ export default function SourcesClient({
           className="inline-flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
         >
           <Mail className="h-4 w-4" />
-          Paste &amp; Test LinkedIn Alert Email
+          {t.sources.testEmailBtn}
         </button>
       </div>
 
@@ -278,18 +277,18 @@ export default function SourcesClient({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-white">
-              Configured Data Sources
+              {t.sources.configuredTitle}
             </h2>
             <p className="text-xs text-slate-400">
-              Active:{" "}
+              {t.sources.activeLabel}:{" "}
               <span className="font-mono font-semibold text-emerald-400">
                 {activeCount}
               </span>{" "}
               /{" "}
               <span className="font-mono">
-                {profile.plan === "pro" ? "Unlimited" : maxActive}
+                {profile.plan === "pro" ? t.common.unlimited : maxActive}
               </span>{" "}
-              ({profile.plan.toUpperCase()} plan)
+              ({profile.plan.toUpperCase()} {t.sources.planLabel})
             </p>
           </div>
         </div>
@@ -297,7 +296,7 @@ export default function SourcesClient({
         <div className="mt-4 divide-y divide-slate-800/80">
           {sources.length === 0 ? (
             <p className="py-6 text-center text-xs text-slate-500">
-              No sources yet. Add a custom RSS feed or ATS board below.
+              {t.sources.noSources}
             </p>
           ) : (
             sources.map((src) => (
@@ -329,12 +328,11 @@ export default function SourcesClient({
                         : "border-slate-700 bg-slate-800 text-slate-400 hover:text-white"
                     }`}
                   >
-                    {src.is_active ? "Active" : "Paused"}
+                    {src.is_active ? t.common.active : t.common.paused}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(src.id)}
-                    title="Delete source"
                     className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-800 hover:text-rose-400"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -356,20 +354,17 @@ export default function SourcesClient({
           <div className="flex items-center gap-2">
             <Rss className="h-4 w-4 text-emerald-400" />
             <h3 className="text-sm font-semibold text-white">
-              Connect LinkedIn via RSS.app / Custom RSS
+              {t.sources.addRssTitle}
             </h3>
           </div>
-          <p className="mt-1 text-xs text-slate-400">
-            Paste any RSS.app LinkedIn feed URL or custom finance Atom/RSS XML
-            feed to include it in MCP scans.
-          </p>
+          <p className="mt-1 text-xs text-slate-400">{t.sources.addRssDesc}</p>
 
           <div className="mt-4 space-y-3">
             <input
               type="text"
               value={rssName}
               onChange={(e) => setRssName(e.target.value)}
-              placeholder="Feed label (e.g., LinkedIn IB Jobs via RSS.app)"
+              placeholder={t.sources.rssNamePlaceholder}
               className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
             />
             <input
@@ -390,7 +385,7 @@ export default function SourcesClient({
               ) : (
                 <Plus className="h-3.5 w-3.5" />
               )}
-              Add Custom RSS Feed
+              {t.sources.addRssBtn}
             </button>
           </div>
         </form>
@@ -403,13 +398,10 @@ export default function SourcesClient({
           <div className="flex items-center gap-2">
             <Globe className="h-4 w-4 text-emerald-400" />
             <h3 className="text-sm font-semibold text-white">
-              Add Greenhouse / Lever ATS Board
+              {t.sources.addAtsTitle}
             </h3>
           </div>
-          <p className="mt-1 text-xs text-slate-400">
-            Monitor live finance, strategy, and M&amp;A roles directly from a
-            company&apos;s public ATS JSON API.
-          </p>
+          <p className="mt-1 text-xs text-slate-400">{t.sources.addAtsDesc}</p>
 
           <div className="mt-4 space-y-3">
             <div className="grid grid-cols-2 gap-3">
@@ -430,7 +422,7 @@ export default function SourcesClient({
                 required
                 value={atsSlug}
                 onChange={(e) => setAtsSlug(e.target.value)}
-                placeholder="Company slug (e.g., carta, chime)"
+                placeholder={t.sources.atsSlugPlaceholder}
                 className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
               />
             </div>
@@ -438,7 +430,7 @@ export default function SourcesClient({
               type="text"
               value={atsName}
               onChange={(e) => setAtsName(e.target.value)}
-              placeholder="Display label (optional)"
+              placeholder={t.sources.atsNamePlaceholder}
               className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
             />
             <button
@@ -451,7 +443,7 @@ export default function SourcesClient({
               ) : (
                 <Plus className="h-3.5 w-3.5" />
               )}
-              Add ATS Board
+              {t.sources.addAtsBtn}
             </button>
           </div>
         </form>
@@ -466,13 +458,11 @@ export default function SourcesClient({
             </div>
             <div>
               <h2 className="text-sm font-semibold text-white">
-                Inspect <span className="font-mono text-emerald-400">/api/mcp</span> Tools
+                {t.sources.inspectTitlePrefix}{" "}
+                <span className="font-mono text-emerald-400">/api/mcp</span>{" "}
+                {t.sources.inspectTitleSuffix}
               </h2>
-              <p className="text-xs text-slate-400">
-                Calls <span className="font-mono">tools/list</span> via{" "}
-                <span className="font-mono">lib/mcp-client.ts</span> against the
-                live MCP server and renders the registered tool schemas.
-              </p>
+              <p className="text-xs text-slate-400">{t.sources.inspectDesc}</p>
             </div>
           </div>
 
@@ -485,12 +475,12 @@ export default function SourcesClient({
             {inspectingMcp ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Querying MCP...
+                {t.sources.inspectingBtn}
               </>
             ) : (
               <>
                 <Terminal className="h-3.5 w-3.5" />
-                Inspect /api/mcp Tools
+                {t.sources.inspectBtn}
               </>
             )}
           </button>
@@ -508,10 +498,11 @@ export default function SourcesClient({
             <div className="flex flex-wrap items-center gap-3 text-xs text-emerald-300">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4" />
-                Connected to <span className="font-mono">{mcpData.endpoint}</span>
+                {t.sources.connectedTo}{" "}
+                <span className="font-mono">{mcpData.endpoint}</span>
               </span>
               <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300">
-                {mcpData.toolCount} registered tools
+                {mcpData.toolCount} {t.sources.registeredTools}
               </span>
             </div>
             <pre className="max-h-96 overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs text-emerald-200/90">
@@ -534,12 +525,10 @@ export default function SourcesClient({
             <div className="flex items-start justify-between">
               <div>
                 <h3 className="text-base font-bold text-white">
-                  Paste &amp; Test LinkedIn Alert Email
+                  {t.sources.modalTitle}
                 </h3>
                 <p className="mt-1 text-xs text-slate-400">
-                  Invokes <span className="font-mono">/api/webhooks/email</span>{" "}
-                  → MCP <span className="font-mono">parse_linkedin_email_alert</span>{" "}
-                  → Scorer Agent → Radar Feed.
+                  {t.sources.modalDesc}
                 </p>
               </div>
               <button
@@ -557,7 +546,7 @@ export default function SourcesClient({
                   onClick={() => setEmailBody(SAMPLE_LINKEDIN_ALERT_EMAIL)}
                   className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300 hover:bg-amber-500/20"
                 >
-                  Load Sample LinkedIn IB/PE Alert
+                  {t.sources.loadSampleEmail}
                 </button>
               </div>
 
@@ -565,7 +554,7 @@ export default function SourcesClient({
                 type="text"
                 value={emailSubject}
                 onChange={(e) => setEmailSubject(e.target.value)}
-                placeholder="Email Subject"
+                placeholder={t.sources.subjectPlaceholder}
                 className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
               />
 
@@ -574,7 +563,7 @@ export default function SourcesClient({
                 required
                 value={emailBody}
                 onChange={(e) => setEmailBody(e.target.value)}
-                placeholder="Paste forwarded LinkedIn Job Alert email text containing job URLs..."
+                placeholder={t.sources.bodyPlaceholder}
                 className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
               />
 
@@ -590,7 +579,7 @@ export default function SourcesClient({
                   onClick={() => setEmailModalOpen(false)}
                   className="rounded-lg border border-slate-700 px-4 py-2 text-xs text-slate-300 hover:bg-slate-800"
                 >
-                  Close
+                  {t.common.close}
                 </button>
                 <button
                   type="submit"
@@ -600,10 +589,10 @@ export default function SourcesClient({
                   {testingEmail ? (
                     <>
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      Running MCP + Scorer...
+                      {t.sources.parsingBtn}
                     </>
                   ) : (
-                    "Parse & Score via MCP"
+                    t.sources.parseBtn
                   )}
                 </button>
               </div>

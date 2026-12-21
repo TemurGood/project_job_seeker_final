@@ -3,10 +3,19 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, ArrowRight, Loader2, Lock, Mail, Target } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  Loader2,
+  Lock,
+  Mail,
+  Target,
+} from "lucide-react";
+import { LanguageSwitcher, useLanguage } from "@/components/LanguageProvider";
 import { createClient } from "@/lib/supabase/client";
 
 function LoginForm() {
+  const { t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialSignup = searchParams.get("mode") === "signup";
@@ -37,9 +46,7 @@ function LoginForm() {
           router.push(redirectTo);
           router.refresh();
         } else {
-          setInfo(
-            "Account created! Check your email to confirm your address, or disable Email Confirmation in Supabase Auth settings for instant login."
-          );
+          setInfo(t.login.signupInfo);
         }
       } else {
         const { error: signInErr } = await supabase.auth.signInWithPassword({
@@ -52,7 +59,9 @@ function LoginForm() {
       }
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Authentication failed. Please try again."
+        err instanceof Error
+          ? err.message
+          : "Authentication failed. Please try again."
       );
     } finally {
       setLoading(false);
@@ -61,7 +70,7 @@ function LoginForm() {
 
   return (
     <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex items-center justify-between gap-2">
         <Link href="/" className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400">
             <Target className="h-5 w-5" />
@@ -70,18 +79,14 @@ function LoginForm() {
             FinSniper<span className="text-emerald-400">AI</span>
           </span>
         </Link>
-        <span className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[10px] uppercase text-slate-400">
-          Supabase Auth
-        </span>
+        <LanguageSwitcher compact />
       </div>
 
       <h1 className="text-2xl font-bold text-white">
-        {isSignUp ? "Create your FinSniper account" : "Sign in to your Radar"}
+        {isSignUp ? t.login.titleSignUp : t.login.titleSignIn}
       </h1>
       <p className="mt-1.5 text-sm text-slate-400">
-        {isSignUp
-          ? "Default free RSS & ATS finance sources are provisioned automatically."
-          : "Access your IB / M&A / PE radar, AI scorer, and outreach desk."}
+        {isSignUp ? t.login.descSignUp : t.login.descSignIn}
       </p>
 
       <div className="mt-6 grid grid-cols-2 rounded-lg border border-slate-800 bg-slate-950 p-1 text-xs font-medium">
@@ -98,7 +103,7 @@ function LoginForm() {
               : "text-slate-400 hover:text-slate-200"
           }`}
         >
-          Sign In
+          {t.login.tabSignIn}
         </button>
         <button
           type="button"
@@ -113,7 +118,7 @@ function LoginForm() {
               : "text-slate-400 hover:text-slate-200"
           }`}
         >
-          Create Account
+          {t.login.tabSignUp}
         </button>
       </div>
 
@@ -133,7 +138,7 @@ function LoginForm() {
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <div>
           <label className="mb-1.5 block text-xs font-medium text-slate-300">
-            Work or Personal Email
+            {t.login.emailLabel}
           </label>
           <div className="relative">
             <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
@@ -150,7 +155,7 @@ function LoginForm() {
 
         <div>
           <label className="mb-1.5 block text-xs font-medium text-slate-300">
-            Password
+            {t.login.passwordLabel}
           </label>
           <div className="relative">
             <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
@@ -160,7 +165,7 @@ function LoginForm() {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 characters"
+              placeholder={t.login.passwordPlaceholder}
               className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-3 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
             />
           </div>
@@ -174,11 +179,11 @@ function LoginForm() {
           {loading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              {isSignUp ? "Creating account..." : "Signing in..."}
+              {isSignUp ? t.login.submittingSignUp : t.login.submittingSignIn}
             </>
           ) : (
             <>
-              {isSignUp ? "Create Account" : "Sign In"}
+              {isSignUp ? t.login.btnSignUp : t.login.btnSignIn}
               <ArrowRight className="h-4 w-4" />
             </>
           )}
@@ -193,7 +198,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-[#060b14] px-4 py-12">
       <Suspense
         fallback={
-          <div className="text-sm text-slate-400">Loading authentication...</div>
+          <div className="text-sm text-slate-400">Loading...</div>
         }
       >
         <LoginForm />

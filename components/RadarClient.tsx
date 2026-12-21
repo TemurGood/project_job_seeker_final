@@ -20,6 +20,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 import { TELEGRAM_CHANNEL_URL } from "@/lib/constants";
 import type { Job, JobStatus, Profile, UserMode } from "@/lib/types";
 
@@ -30,13 +31,6 @@ const STATUS_OPTIONS: JobStatus[] = [
   "interview",
   "rejected",
   "archived",
-];
-
-const SCAN_STAGES = [
-  "Calling MCP Server (/api/mcp)...",
-  "Scout Agent filtering & deduplicating...",
-  "Scorer Agent analyzing CV fit...",
-  "Dispatching 8+ Telegram Alerts...",
 ];
 
 function scoreBadgeStyle(score: number): string {
@@ -56,6 +50,7 @@ export default function RadarClient({
   initialProfile: Profile;
   initialJobs: Job[];
 }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
@@ -80,7 +75,6 @@ export default function RadarClient({
   const [outreachError, setOutreachError] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
-  // KPIs
   const kpis = useMemo(() => {
     const total = jobs.length;
     const highMatch = jobs.filter((j) => j.match_score >= 8).length;
@@ -124,7 +118,9 @@ export default function RadarClient({
     setScanBanner(null);
 
     const timer = setInterval(() => {
-      setScanStageIdx((prev) => Math.min(prev + 1, SCAN_STAGES.length - 1));
+      setScanStageIdx((prev) =>
+        Math.min(prev + 1, t.radar.scanStages.length - 1)
+      );
     }, 2400);
 
     try {
@@ -137,12 +133,10 @@ export default function RadarClient({
 
       setScanBanner({
         type: "success",
-        text: `Scanned ${data.sourcesScanned} active source(s) via MCP: ${data.rawCount} raw items → ${data.insertedCount} new roles saved (${data.highMatchCount} high-match 8+, ${data.telegramSentCount} Telegram alerts sent).`,
+        text: `MCP (${data.sourcesScanned}): ${data.rawCount} → ${data.insertedCount} new (${data.highMatchCount} score 8+, ${data.telegramSentCount} Telegram)`,
       });
 
-      // Refresh server data
       router.refresh();
-      // Also reload page jobs smoothly by fetching updated list via window reload fallback or refresh
       const refreshRes = await fetch("/api/jobs/list");
       if (refreshRes.ok) {
         const listData = await refreshRes.json();
@@ -223,7 +217,7 @@ export default function RadarClient({
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-white">
-              AI Radar Feed
+              {t.radar.title}
             </h1>
             <span
               className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold uppercase ${
@@ -235,11 +229,7 @@ export default function RadarClient({
               {profile.plan}
             </span>
           </div>
-          <p className="mt-1 text-sm text-slate-400">
-            Live IB, M&amp;A, Private Equity &amp; CorpDev opportunities via{" "}
-            <span className="font-mono text-slate-300">/api/mcp</span> + Gemini
-            2.5 Flash
-          </p>
+          <p className="mt-1 text-sm text-slate-400">{t.radar.subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -255,7 +245,7 @@ export default function RadarClient({
               }`}
             >
               <Briefcase className="h-3.5 w-3.5" />
-              Candidate
+              {t.common.candidate}
             </button>
             <button
               type="button"
@@ -267,7 +257,7 @@ export default function RadarClient({
               }`}
             >
               <Zap className="h-3.5 w-3.5" />
-              Headhunter
+              {t.common.headhunter}
             </button>
           </div>
 
@@ -279,7 +269,7 @@ export default function RadarClient({
             className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
           >
             <Send className="h-3.5 w-3.5" />
-            Telegram Alerts Channel
+            {t.common.telegramChannel}
             <ExternalLink className="h-3 w-3" />
           </a>
 
@@ -293,12 +283,12 @@ export default function RadarClient({
             {scanning ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                {SCAN_STAGES[scanStageIdx]}
+                {t.radar.scanStages[scanStageIdx]}
               </>
             ) : (
               <>
                 <Radar className="h-4 w-4" />
-                Run AI Radar Scan
+                {t.radar.runScan}
               </>
             )}
           </button>
@@ -310,16 +300,13 @@ export default function RadarClient({
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
-            <span>
-              Your CV / Recruiter Bio is empty. Add your CV (or click &quot;Load
-              Demo IB Analyst CV&quot;) for accurate 1–10 AI match scoring.
-            </span>
+            <span>{t.radar.missingCvText}</span>
           </div>
           <Link
             href="/dashboard/profile"
             className="rounded-md bg-amber-500/20 px-3 py-1 font-semibold text-amber-200 hover:bg-amber-500/30"
           >
-            Set Up Profile →
+            {t.radar.setupProfile}
           </Link>
         </div>
       )}
@@ -347,22 +334,25 @@ export default function RadarClient({
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
           {
-            label: "Total Roles Found",
+            label: t.radar.kpiTotal,
             value: kpis.total,
             accent: "text-white",
           },
           {
-            label: "High-Match (8+)",
+            label: t.radar.kpiHighMatch,
             value: kpis.highMatch,
             accent: "text-emerald-400",
           },
           {
-            label: profile.mode === "recruiter" ? "Pitched / Active" : "Applied / Interview",
+            label:
+              profile.mode === "recruiter"
+                ? t.radar.kpiAppliedHh
+                : t.radar.kpiAppliedCand,
             value: kpis.applied,
             accent: "text-amber-400",
           },
           {
-            label: "Outreach Generated",
+            label: t.radar.kpiOutreach,
             value: kpis.outreachCount,
             accent: "text-sky-400",
           },
@@ -388,11 +378,11 @@ export default function RadarClient({
               onClick={() => setCategory(cat)}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 category === cat
-                  ? "bg-emerald-500 text-slate-950 font-semibold"
+                  ? "bg-emerald-500 font-semibold text-slate-950"
                   : "bg-slate-800/80 text-slate-300 hover:bg-slate-700"
               }`}
             >
-              {cat}
+              {cat === "All" ? t.common.all : cat}
             </button>
           ))}
         </div>
@@ -401,12 +391,12 @@ export default function RadarClient({
           {/* Min score */}
           <div className="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-0.5 text-xs">
             {[
-              { label: "All", val: 0 },
+              { label: t.common.all, val: 0 },
               { label: "7+", val: 7 },
               { label: "8+", val: 8 },
             ].map((s) => (
               <button
-                key={s.label}
+                key={s.val}
                 onClick={() => setMinScore(s.val)}
                 className={`rounded-md px-2.5 py-1 font-mono transition ${
                   minScore === s.val
@@ -425,10 +415,10 @@ export default function RadarClient({
             onChange={(e) => setStatusFilter(e.target.value)}
             className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
           >
-            <option value="all">All Statuses</option>
+            <option value="all">{t.radar.allStatuses}</option>
             {STATUS_OPTIONS.map((st) => (
               <option key={st} value={st}>
-                {st.charAt(0).toUpperCase() + st.slice(1)}
+                {t.radar.statuses[st] || st}
               </option>
             ))}
           </select>
@@ -440,7 +430,7 @@ export default function RadarClient({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search company, role..."
+              placeholder={t.radar.searchPlaceholder}
               className="w-full rounded-lg border border-slate-800 bg-slate-950 py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
             />
           </div>
@@ -453,13 +443,13 @@ export default function RadarClient({
           <Radar className="mx-auto h-10 w-10 text-emerald-500/60" />
           <h3 className="mt-4 text-base font-semibold text-white">
             {jobs.length === 0
-              ? "Your Radar is ready for its first scan"
-              : "No roles match your current filters"}
+              ? t.radar.emptyTitleFirst
+              : t.radar.emptyTitleFiltered}
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-xs text-slate-400">
             {jobs.length === 0
-              ? 'Click "Run AI Radar Scan" above to pull live IB, M&A, PE, and Finance openings through the MCP server and score them with Gemini.'
-              : "Try clearing your search term, lowering the minimum score filter, or switching categories."}
+              ? t.radar.emptyDescFirst
+              : t.radar.emptyDescFiltered}
           </p>
           {jobs.length === 0 && (
             <button
@@ -468,7 +458,7 @@ export default function RadarClient({
               className="mt-5 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
             >
               <Radar className="h-4 w-4" />
-              Run AI Radar Scan
+              {t.radar.runScan}
             </button>
           )}
         </div>
@@ -489,11 +479,13 @@ export default function RadarClient({
                     <span className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-slate-300">
                       {job.category}
                     </span>
-                    <span className="text-xs text-slate-400">{job.seniority}</span>
+                    <span className="text-xs text-slate-400">
+                      {job.seniority}
+                    </span>
                     {job.telegram_sent && (
                       <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-300">
                         <Send className="h-2.5 w-2.5" />
-                        Alerted
+                        {t.radar.alerted}
                       </span>
                     )}
                   </div>
@@ -527,7 +519,7 @@ export default function RadarClient({
               </div>
 
               <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-slate-400">
-                {job.match_verdict || "Click to view full AI fit analysis and generate outreach."}
+                {job.match_verdict || t.radar.defaultVerdict}
               </p>
 
               <div
@@ -539,11 +531,11 @@ export default function RadarClient({
                   onChange={(e) =>
                     handleStatusChange(job.id, e.target.value as JobStatus)
                   }
-                  className="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs capitalize text-slate-200 focus:border-emerald-500 focus:outline-none"
+                  className="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
                 >
                   {STATUS_OPTIONS.map((st) => (
                     <option key={st} value={st}>
-                      {st.charAt(0).toUpperCase() + st.slice(1)}
+                      {t.radar.statuses[st] || st}
                     </option>
                   ))}
                 </select>
@@ -556,7 +548,10 @@ export default function RadarClient({
                   }}
                   className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300"
                 >
-                  {job.cover_letter ? "View Outreach" : "Analyze & Outreach"} →
+                  {job.cover_letter
+                    ? t.radar.viewOutreach
+                    : t.radar.analyzeOutreach}{" "}
+                  →
                 </button>
               </div>
             </div>
@@ -582,7 +577,7 @@ export default function RadarClient({
                       selectedJob.match_score
                     )}`}
                   >
-                    Score {selectedJob.match_score}/10
+                    {t.radar.scoreLabel} {selectedJob.match_score}/10
                   </span>
                   <span className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-xs text-slate-300">
                     {selectedJob.category} · {selectedJob.seniority}
@@ -611,7 +606,7 @@ export default function RadarClient({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-emerald-500/50 hover:text-white"
               >
-                Open Original Posting
+                {t.radar.openPosting}
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
 
@@ -623,11 +618,11 @@ export default function RadarClient({
                     e.target.value as JobStatus
                   )
                 }
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs capitalize text-slate-200 focus:border-emerald-500 focus:outline-none"
+                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
               >
                 {STATUS_OPTIONS.map((st) => (
                   <option key={st} value={st}>
-                    Status: {st.charAt(0).toUpperCase() + st.slice(1)}
+                    {t.radar.statusPrefix}: {t.radar.statuses[st] || st}
                   </option>
                 ))}
               </select>
@@ -637,7 +632,7 @@ export default function RadarClient({
             <div className="mt-6 space-y-4">
               <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                  AI Fit Verdict
+                  {t.radar.aiVerdictTitle}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-200">
                   {selectedJob.match_verdict}
@@ -647,7 +642,7 @@ export default function RadarClient({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                    Key Strengths
+                    {t.radar.strengthsTitle}
                   </h4>
                   <ul className="mt-2.5 space-y-2 text-xs text-slate-300">
                     {(selectedJob.strengths || []).length > 0 ? (
@@ -658,14 +653,14 @@ export default function RadarClient({
                         </li>
                       ))
                     ) : (
-                      <li className="text-slate-500">No strengths listed.</li>
+                      <li className="text-slate-500">{t.radar.noStrengths}</li>
                     )}
                   </ul>
                 </div>
 
                 <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-                    Potential Gaps
+                    {t.radar.gapsTitle}
                   </h4>
                   <ul className="mt-2.5 space-y-2 text-xs text-slate-300">
                     {(selectedJob.gaps || []).length > 0 ? (
@@ -676,7 +671,7 @@ export default function RadarClient({
                         </li>
                       ))
                     ) : (
-                      <li className="text-slate-500">No major gaps flagged.</li>
+                      <li className="text-slate-500">{t.radar.noGaps}</li>
                     )}
                   </ul>
                 </div>
@@ -689,13 +684,13 @@ export default function RadarClient({
                 <div>
                   <h3 className="text-sm font-semibold text-white">
                     {profile.mode === "recruiter"
-                      ? "Headhunter B2B Outreach Agent"
-                      : "Candidate Outreach Agent"}
+                      ? t.radar.outreachTitleHh
+                      : t.radar.outreachTitleCand}
                   </h3>
                   <p className="text-xs text-slate-400">
                     {profile.mode === "recruiter"
-                      ? "Generates a Client Pitch Email + Hiring Manager LinkedIn BD DM."
-                      : "Generates an institutional Cover Letter + <400-char LinkedIn Cold DM."}
+                      ? t.radar.outreachDescHh
+                      : t.radar.outreachDescCand}
                   </p>
                 </div>
 
@@ -708,14 +703,14 @@ export default function RadarClient({
                   {generatingOutreach ? (
                     <>
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      Generating...
+                      {t.radar.generating}
                     </>
                   ) : (
                     <>
                       <Sparkles className="h-3.5 w-3.5" />
                       {selectedJob.cover_letter
-                        ? "Regenerate Outreach"
-                        : "Generate Outreach"}
+                        ? t.radar.regenerateOutreach
+                        : t.radar.generateOutreach}
                     </>
                   )}
                 </button>
@@ -733,8 +728,8 @@ export default function RadarClient({
                     <div className="mb-2 flex items-center justify-between">
                       <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                         {profile.mode === "recruiter"
-                          ? "B2B Client Pitch Email"
-                          : "Tailored Cover Letter"}
+                          ? t.radar.clientPitchLabel
+                          : t.radar.coverLetterLabel}
                       </span>
                       <button
                         type="button"
@@ -746,12 +741,12 @@ export default function RadarClient({
                         {copiedField === "cover" ? (
                           <>
                             <Check className="h-3 w-3 text-emerald-400" />
-                            Copied
+                            {t.common.copied}
                           </>
                         ) : (
                           <>
                             <Copy className="h-3 w-3" />
-                            Copy
+                            {t.common.copy}
                           </>
                         )}
                       </button>
@@ -766,10 +761,11 @@ export default function RadarClient({
                       <div className="mb-2 flex items-center justify-between">
                         <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                           {profile.mode === "recruiter"
-                            ? "Hiring Manager LinkedIn BD DM"
-                            : "Recruiter / VP LinkedIn Cold DM"}{" "}
+                            ? t.radar.bdDmLabel
+                            : t.radar.coldDmLabel}{" "}
                           <span className="font-mono text-[10px] text-slate-500">
-                            ({selectedJob.linkedin_dm.length} chars)
+                            ({selectedJob.linkedin_dm.length}{" "}
+                            {t.radar.charsLabel})
                           </span>
                         </span>
                         <button
@@ -782,12 +778,12 @@ export default function RadarClient({
                           {copiedField === "dm" ? (
                             <>
                               <Check className="h-3 w-3 text-emerald-400" />
-                              Copied
+                              {t.common.copied}
                             </>
                           ) : (
                             <>
                               <Copy className="h-3 w-3" />
-                              Copy
+                              {t.common.copy}
                             </>
                           )}
                         </button>

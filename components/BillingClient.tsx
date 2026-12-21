@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 import { PLAN_LIMITS } from "@/lib/constants";
 import type { Profile } from "@/lib/types";
 
@@ -25,6 +26,7 @@ export default function BillingClient({
   webhookReady: boolean;
   checkoutStatus: string | null;
 }) {
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,11 +61,8 @@ export default function BillingClient({
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-5">
         <div>
-          <h1 className="text-2xl font-bold text-white">Billing &amp; Plan</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Track your usage limits and upgrade to FinSniper Pro via Stripe Test
-            Mode.
-          </p>
+          <h1 className="text-2xl font-bold text-white">{t.billing.title}</h1>
+          <p className="mt-1 text-sm text-slate-400">{t.billing.subtitle}</p>
         </div>
         <span
           className={`rounded-lg px-3 py-1 font-mono text-xs font-bold uppercase ${
@@ -72,37 +71,27 @@ export default function BillingClient({
               : "border border-slate-700 bg-slate-800 text-slate-300"
           }`}
         >
-          Current Plan: {profile.plan}
+          {t.billing.currentPlan}: {profile.plan}
         </span>
       </div>
 
       {checkoutStatus === "success" && (
         <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-xs text-emerald-200">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-          <span>
-            Stripe Checkout completed! Once the Stripe webhook delivers{" "}
-            <span className="font-mono">checkout.session.completed</span>, your
-            account upgrades to Pro automatically.
-          </span>
+          <span>{t.billing.checkoutSuccess}</span>
         </div>
       )}
 
       {checkoutStatus === "canceled" && (
         <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-200">
-          Checkout was canceled. You remain on the Free plan.
+          {t.billing.checkoutCanceled}
         </div>
       )}
 
       {!webhookReady && (
         <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-          <span>
-            <span className="font-mono">STRIPE_WEBHOOK_SECRET</span> is still a
-            placeholder. Checkout works in Test Mode, and once you connect your
-            Stripe CLI or Dashboard webhook endpoint (
-            <span className="font-mono">/api/webhooks/stripe</span>), plan
-            upgrades will sync automatically.
-          </span>
+          <span>{t.billing.webhookWarning}</span>
         </div>
       )}
 
@@ -116,7 +105,9 @@ export default function BillingClient({
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-slate-300">Active Sources</span>
+            <span className="font-medium text-slate-300">
+              {t.billing.activeSourcesUsage}
+            </span>
             <span className="font-mono text-slate-200">
               {activeSourcesCount} / {isPro ? "∞" : maxSources}
             </span>
@@ -132,7 +123,7 @@ export default function BillingClient({
         <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-slate-300">
-              AI Outreach Generations
+              {t.billing.aiGenUsage}
             </span>
             <span className="font-mono text-slate-200">
               {profile.ai_generations_used} / {isPro ? "∞" : maxAi}
@@ -155,25 +146,19 @@ export default function BillingClient({
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
           <span className="rounded bg-slate-800 px-2.5 py-1 font-mono text-xs text-slate-300">
-            FREE
+            {t.common.free}
           </span>
           <div className="mt-4 flex items-baseline gap-1">
             <span className="font-mono text-3xl font-bold text-white">$0</span>
-            <span className="text-xs text-slate-400">/ month</span>
+            <span className="text-xs text-slate-400">{t.common.perMonth}</span>
           </div>
           <ul className="mt-5 space-y-2.5 text-xs text-slate-300">
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              Up to 3 active RSS / ATS sources
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              5 AI Outreach generations total
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              Manual MCP Radar scans &amp; AI fit scoring
-            </li>
+            {t.billing.freeBullets.map((b) => (
+              <li key={b} className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                {b}
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -181,30 +166,24 @@ export default function BillingClient({
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300">
               <Sparkles className="h-3.5 w-3.5" />
-              PRO
+              {t.common.pro}
             </span>
             <span className="inline-flex items-center gap-1 text-xs text-amber-400">
               <ShieldCheck className="h-3.5 w-3.5" />
-              Stripe Test Mode
+              {t.billing.stripeTestMode}
             </span>
           </div>
           <div className="mt-4 flex items-baseline gap-1">
             <span className="font-mono text-3xl font-bold text-white">$29</span>
-            <span className="text-xs text-slate-400">/ month</span>
+            <span className="text-xs text-slate-400">{t.common.perMonth}</span>
           </div>
           <ul className="mt-5 space-y-2.5 text-xs text-slate-200">
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              Unlimited active RSS, RSS.app &amp; ATS boards
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              Unlimited AI Cover Letters, Cold DMs &amp; BD Pitches
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              Automatic Telegram alerts for 8+ matches
-            </li>
+            {t.billing.proBullets.map((b) => (
+              <li key={b} className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                {b}
+              </li>
+            ))}
           </ul>
 
           <button
@@ -216,16 +195,16 @@ export default function BillingClient({
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Redirecting to Stripe...
+                {t.billing.redirecting}
               </>
             ) : isPro ? (
-              "You are on FinSniper Pro"
+              t.billing.alreadyPro
             ) : !stripeReady ? (
-              "Configure Stripe Keys in .env.local"
+              t.billing.configureStripe
             ) : (
               <>
                 <CreditCard className="h-4 w-4" />
-                Upgrade to Pro ($29/mo)
+                {t.billing.upgradeBtn}
               </>
             )}
           </button>

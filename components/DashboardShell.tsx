@@ -12,16 +12,10 @@ import {
   Send,
   Target,
 } from "lucide-react";
+import { LanguageSwitcher, useLanguage } from "@/components/LanguageProvider";
 import { TELEGRAM_CHANNEL_URL } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
-
-const NAV_ITEMS = [
-  { href: "/dashboard", label: "Radar Feed", icon: Radar },
-  { href: "/dashboard/profile", label: "Profile & CV", icon: FileText },
-  { href: "/dashboard/sources", label: "Sources & MCP", icon: Rss },
-  { href: "/dashboard/billing", label: "Billing & Plan", icon: CreditCard },
-];
 
 export default function DashboardShell({
   profile,
@@ -30,8 +24,16 @@ export default function DashboardShell({
   profile: Profile;
   children: React.ReactNode;
 }) {
+  const { t } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
+
+  const navItems = [
+    { href: "/dashboard", label: t.nav.radarFeed, icon: Radar },
+    { href: "/dashboard/profile", label: t.nav.profileCv, icon: FileText },
+    { href: "/dashboard/sources", label: t.nav.sourcesMcp, icon: Rss },
+    { href: "/dashboard/billing", label: t.nav.billingPlan, icon: CreditCard },
+  ];
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -54,19 +56,24 @@ export default function DashboardShell({
                 FinSniper<span className="text-emerald-400">AI</span>
               </span>
             </Link>
-            <span
-              className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
-                profile.plan === "pro"
-                  ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                  : "border border-slate-700 bg-slate-800 text-slate-300"
-              }`}
-            >
-              {profile.plan}
-            </span>
+            <div className="flex items-center gap-2">
+              <div className="lg:hidden">
+                <LanguageSwitcher compact />
+              </div>
+              <span
+                className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                  profile.plan === "pro"
+                    ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                    : "border border-slate-700 bg-slate-800 text-slate-300"
+                }`}
+              >
+                {profile.plan}
+              </span>
+            </div>
           </div>
 
           <nav className="flex gap-1 overflow-x-auto p-3 lg:flex-col">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active =
                 item.href === "/dashboard"
                   ? pathname === "/dashboard"
@@ -90,6 +97,10 @@ export default function DashboardShell({
         </div>
 
         <div className="hidden space-y-3 border-t border-slate-800/80 p-4 lg:block">
+          <div className="flex justify-center">
+            <LanguageSwitcher />
+          </div>
+
           <a
             href={TELEGRAM_CHANNEL_URL}
             target="_blank"
@@ -98,7 +109,7 @@ export default function DashboardShell({
           >
             <span className="flex items-center gap-2">
               <Send className="h-3.5 w-3.5" />
-              Telegram Alerts
+              {t.common.telegramAlerts}
             </span>
             <ExternalLink className="h-3 w-3" />
           </a>
@@ -106,15 +117,17 @@ export default function DashboardShell({
           <div className="flex items-center justify-between rounded-lg bg-slate-900/80 px-3 py-2">
             <div className="min-w-0">
               <p className="truncate text-xs font-medium text-slate-200">
-                {profile.email || "Signed in user"}
+                {profile.email || "User"}
               </p>
-              <p className="text-[11px] capitalize text-slate-500">
-                {profile.mode === "recruiter" ? "Headhunter Mode" : "Candidate Mode"}
+              <p className="text-[11px] text-slate-500">
+                {profile.mode === "recruiter"
+                  ? t.common.headhunterMode
+                  : t.common.candidateMode}
               </p>
             </div>
             <button
               onClick={handleSignOut}
-              title="Sign Out"
+              title={t.common.signOut}
               className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-rose-400"
             >
               <LogOut className="h-4 w-4" />
