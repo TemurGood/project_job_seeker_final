@@ -3,12 +3,15 @@
 import { useState } from "react";
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
+  Copy,
   Cpu,
   Globe,
   Loader2,
   Mail,
   Plus,
+  RefreshCw,
   Rss,
   Terminal,
   Trash2,
@@ -33,12 +36,21 @@ interface McpInspectionPayload {
   }>;
 }
 
+interface GmailBridgeStatus {
+  bridgeConfigured: boolean;
+  webhookConfigured: boolean;
+  webhookEndpoint: string;
+  gmailJobsCount: number;
+}
+
 export default function SourcesClient({
   profile,
   initialSources,
+  gmailStatus,
 }: {
   profile: Profile;
   initialSources: Source[];
+  gmailStatus: GmailBridgeStatus;
 }) {
   const { t } = useLanguage();
   const [sources, setSources] = useState<Source[]>(initialSources);
@@ -73,6 +85,13 @@ export default function SourcesClient({
   const [inspectingMcp, setInspectingMcp] = useState(false);
   const [mcpData, setMcpData] = useState<McpInspectionPayload | null>(null);
   const [mcpError, setMcpError] = useState<string | null>(null);
+
+  // Live Gmail Bridge Sync
+  const [syncingGmail, setSyncingGmail] = useState(false);
+  const [gmailJobsCount, setGmailJobsCount] = useState(
+    gmailStatus.gmailJobsCount
+  );
+  const [copiedWebhook, setCopiedWebhook] = useState(false);
 
   const activeCount = sources.filter((s) => s.is_active).length;
   const maxActive =
@@ -225,6 +244,45 @@ export default function SourcesClient({
     }
   }
 
+  async function handleSyncGmailNow() {
+    setSyncingGmail(true);
+    setBanner(null);
+    try {
+      const res = await fetch("/api/gmail/sync", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gmail sync failed");
+
+      if (typeof data.gmailJobsCount === "number") {
+        setGmailJobsCount(data.gmailJobsCount);
+      }
+      if (data.source) {
+        setSources((prev) =>
+          prev.some((s) => s.id === data.source.id)
+            ? prev
+            : [...prev, data.source as Source]
+        );
+      }
+
+      setBanner({
+        type: "success",
+        text: `${t.sources.gmailSyncSuccess}: +${data.newlyImported || 0} new (${data.gmailJobsCount || 0} total Gmail/LinkedIn)`,
+      });
+    } catch (err) {
+      setBanner({
+        type: "error",
+        text: err instanceof Error ? err.message : "Gmail sync failed",
+      });
+    } finally {
+      setSyncingGmail(false);
+    }
+  }
+
+  function copyWebhookUrl() {
+    navigator.clipboard.writeText(gmailStatus.webhookEndpoint);
+    setCopiedWebhook(true);
+    setTimeout(() => setCopiedWebhook(false), 1800);
+  }
+
   async function handleInspectMcp() {
     setInspectingMcp(true);
     setMcpError(null);
@@ -311,6 +369,92 @@ export default function SourcesClient({
           </button>
         </div>
       )}
+
+      {/* Gmail -> LinkedIn Job Alerts Integration Card */}
+      <section className="mt-6 rounded-2xl border border-sky-500/30 bg-white p-5 shadow-xs dark:border-sky-400/25 dark:bg-zinc-900/70">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-300">
+              <Mail className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-100">
+                  {t.sources.gmailBridgeTitle}
+                </h2>
+                <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  <CheckCircle2 className="h-3 w-3" />
+                  {gmailStatus.bridgeConfigured
+                    ? t.sources.gmailConnected
+                    : t.sources.gmailTimerOnly}
+                </span>
+                {gmailStatus.webhookConfigured && (
+                  <span className="rounded-md border border-zinc-300 bg-zinc-100 px-2 py-0.5 font-mono text-[10px] text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                    {t.sources.gmailWebhookReady}
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                {t.sources.gmailBridgeDesc}
+              </p>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-medium text-zinc-500">
+                  {t.sources.gmailEndpointLabel}:
+                </span>
+                <code className="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-[11px] text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+                  {gmailStatus.webhookEndpoint}
+                </code>
+                <button
+                  type="button"
+                  onClick={copyWebhookUrl}
+                  className="inline-flex items-center gap-1 rounded border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-700 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100"
+                >
+                  {copiedWebhook ? (
+                    <>
+                      <Check className="h-3 w-3" />
+                      {t.common.copied}
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" />
+                      {t.common.copy}
+                    </>
+                  )}
+                </button>
+                <span className="rounded bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-700 dark:text-sky-300">
+                  {gmailJobsCount} {t.sources.gmailRolesImported}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSyncGmailNow}
+              disabled={syncingGmail || !gmailStatus.bridgeConfigured}
+              title={
+                gmailStatus.bridgeConfigured
+                  ? t.sources.gmailSyncNow
+                  : "Set GMAIL_BRIDGE_URL in Vercel Environment Variables to enable on-demand sync"
+              }
+              className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-300 dark:text-zinc-950 dark:hover:bg-zinc-200"
+            >
+              {syncingGmail ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  {t.sources.gmailSyncing}
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  {t.sources.gmailSyncNow}
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </section>
 
       {/* Active Sources List */}
       <section className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">

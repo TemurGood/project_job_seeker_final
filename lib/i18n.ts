@@ -226,6 +226,16 @@ export interface Dictionary {
     bodyPlaceholder: string;
     parsingBtn: string;
     parseBtn: string;
+    gmailBridgeTitle: string;
+    gmailBridgeDesc: string;
+    gmailSyncNow: string;
+    gmailSyncing: string;
+    gmailConnected: string;
+    gmailTimerOnly: string;
+    gmailWebhookReady: string;
+    gmailRolesImported: string;
+    gmailEndpointLabel: string;
+    gmailSyncSuccess: string;
   };
   billing: {
     title: string;
@@ -548,6 +558,17 @@ export const translations: Record<Locale, Dictionary> = {
         "Paste forwarded LinkedIn Job Alert email text containing job URLs...",
       parsingBtn: "Running MCP + Scorer...",
       parseBtn: "Parse & Score via MCP",
+      gmailBridgeTitle: "Gmail → LinkedIn Job Alerts Bridge",
+      gmailBridgeDesc:
+        "Automatically ingests forwarded LinkedIn Job Alerts from Gmail via Apps Script → /api/webhooks/email → MCP parse_linkedin_email_alert → Gemini Scorer.",
+      gmailSyncNow: "Sync Gmail Now",
+      gmailSyncing: "Syncing Gmail...",
+      gmailConnected: "Live Bridge Connected",
+      gmailTimerOnly: "Apps Script Timer Mode",
+      gmailWebhookReady: "Webhook Ready",
+      gmailRolesImported: "LinkedIn / Gmail roles in Radar",
+      gmailEndpointLabel: "Inbound Webhook URL",
+      gmailSyncSuccess: "Gmail sync completed",
     },
     billing: {
       title: "Billing & Plan",
@@ -880,6 +901,17 @@ export const translations: Record<Locale, Dictionary> = {
         "Вставьте текст пересланного письма LinkedIn Job Alert со ссылками на вакансии...",
       parsingBtn: "Запуск MCP + Scorer...",
       parseBtn: "Распарсить и оценить через MCP",
+      gmailBridgeTitle: "Связка Gmail → LinkedIn Job Alerts",
+      gmailBridgeDesc:
+        "Автоматически принимает письма LinkedIn Job Alerts из Gmail через Apps Script → /api/webhooks/email → MCP parse_linkedin_email_alert → ИИ-скоринг.",
+      gmailSyncNow: "Синхронизировать Gmail",
+      gmailSyncing: "Синхронизация Gmail...",
+      gmailConnected: "Мост подключён",
+      gmailTimerOnly: "Работа по таймеру Apps Script",
+      gmailWebhookReady: "Вебхук активен",
+      gmailRolesImported: "вакансий из Gmail / LinkedIn в Радаре",
+      gmailEndpointLabel: "URL входящего вебхука",
+      gmailSyncSuccess: "Синхронизация Gmail завершена",
     },
     billing: {
       title: "Биллинг и тариф",
@@ -1212,6 +1244,17 @@ export const translations: Record<Locale, Dictionary> = {
         "Vakansiya havolalari mavjud bo'lgan LinkedIn Job Alert xati matnini joylang...",
       parsingBtn: "MCP + Scorer ishlamoqda...",
       parseBtn: "MCP orqali ajratish va baholash",
+      gmailBridgeTitle: "Gmail → LinkedIn Job Alerts bog'lamasi",
+      gmailBridgeDesc:
+        "Gmail'dagi LinkedIn Job Alerts xatlarini Apps Script → /api/webhooks/email → MCP parse_linkedin_email_alert → AI Scorer orqali avtomatik yuklaydi.",
+      gmailSyncNow: "Gmail'ni hozir sinxronlash",
+      gmailSyncing: "Gmail sinxronlanmoqda...",
+      gmailConnected: "Jonli ko'prik ulangan",
+      gmailTimerOnly: "Apps Script taymer rejimi",
+      gmailWebhookReady: "Webhook faol",
+      gmailRolesImported: "ta Gmail / LinkedIn vakansiyasi Radarda",
+      gmailEndpointLabel: "Kiruvchi Webhook URL",
+      gmailSyncSuccess: "Gmail sinxronizatsiyasi yakunlandi",
     },
     billing: {
       title: "To'lov va tarif",
