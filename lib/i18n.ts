@@ -254,6 +254,14 @@ export interface Dictionary {
     configureStripe: string;
     upgradeBtn: string;
   };
+  creator: {
+    eyebrow: string;
+    name: string;
+    role: string;
+    description: string;
+    cta: string;
+    footerCredit: string;
+  };
 }
 
 export const translations: Record<Locale, Dictionary> = {
@@ -598,6 +606,15 @@ export const translations: Record<Locale, Dictionary> = {
       configureStripe: "Configure Stripe Keys in .env.local",
       upgradeBtn: "Upgrade to Pro ($29/mo)",
     },
+    creator: {
+      eyebrow: "Built by a Finance Headhunter",
+      name: "Temur Yakhshiev",
+      role: "Executive Recruiting Specialist · Moonwalk Recruitment Solutions",
+      description:
+        "FinSniper AI grew out of day-to-day executive search across European Investment Banking, M&A, and Private Equity — built to separate direct mandates from agency noise and spot senior moves early.",
+      cta: "Executive Profile",
+      footerCredit: "Built by Temur Yakhshiev",
+    },
   },
 
   ru: {
@@ -941,6 +958,15 @@ export const translations: Record<Locale, Dictionary> = {
       configureStripe: "Настройте ключи Stripe в .env.local",
       upgradeBtn: "Перейти на Pro ($29/мес)",
     },
+    creator: {
+      eyebrow: "Создано практикующим хедхантером",
+      name: "Темур Яхшиев",
+      role: "Специалист по Executive Search · Moonwalk Recruitment Solutions",
+      description:
+        "FinSniper AI вырос из ежедневной практики Executive Search в европейском Investment Banking, M&A и Private Equity — чтобы отделять прямые роли от агентского шума и раньше замечать движения на рынке.",
+      cta: "Профиль и контакты",
+      footerCredit: "Создал Темур Яхшиев",
+    },
   },
 
   uz: {
@@ -1283,6 +1309,15 @@ export const translations: Record<Locale, Dictionary> = {
       alreadyPro: "Siz FinSniper Pro tarifidasiz",
       configureStripe: ".env.local da Stripe kalitlarini sozlang",
       upgradeBtn: "Pro tarifiga o'tish ($29/oy)",
+    },
+    creator: {
+      eyebrow: "Moliya sohasidagi amaliyotchi headhunter tomonidan yaratilgan",
+      name: "Temur Yaxshiyev",
+      role: "Executive Search mutaxassisi · Moonwalk Recruitment Solutions",
+      description:
+        "FinSniper AI Yevropadagi Investment Banking, M&A va Private Equity bozoridagi kundalik Executive Search tajribasidan kelib chiqib yaratilgan — bevosita ish beruvchilarni agentlik shovqinidan ajratish va yangi vakansiyalarni ertaroq ko‘rish uchun.",
+      cta: "Shaxsiy profil",
+      footerCredit: "Muallif: Temur Yaxshiyev",
     },
   },
 };

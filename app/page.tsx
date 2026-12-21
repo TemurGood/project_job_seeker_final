@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
   Bot,
   Briefcase,
   CheckCircle2,
@@ -18,14 +19,15 @@ import {
 } from "lucide-react";
 import { LanguageSwitcher, useLanguage } from "@/components/LanguageProvider";
 import { ThemeToggle } from "@/components/ThemeProvider";
-import { TELEGRAM_CHANNEL_URL } from "@/lib/constants";
+import { getCreatorProfileUrl, TELEGRAM_CHANNEL_URL } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 
 const FEATURE_ICONS = [Cpu, Radar, Bot, Send];
 
 export default function LandingPage() {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const creatorHref = getCreatorProfileUrl(locale);
 
   useEffect(() => {
     try {
@@ -355,8 +357,58 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Built By / Creator Section */}
+      <section className="mx-auto max-w-5xl px-6 pb-20">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-7 shadow-xs transition hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-400/40 sm:p-8">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4 sm:gap-5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-zinc-300 bg-zinc-50 font-mono text-sm font-semibold tracking-wider text-zinc-900 dark:border-zinc-400/35 dark:bg-zinc-300/10 dark:text-zinc-200">
+                TY
+              </div>
+              <div className="max-w-2xl">
+                <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+                  {t.creator.eyebrow}
+                </p>
+                <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                  <h3 className="text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-100">
+                    {t.creator.name}
+                  </h3>
+                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                    {t.creator.role}
+                  </span>
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  {t.creator.description}
+                </p>
+              </div>
+            </div>
+
+            <a
+              href={creatorHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-zinc-300 bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-zinc-800 dark:border-zinc-400/30 dark:bg-zinc-300 dark:text-zinc-950 dark:hover:bg-zinc-200"
+            >
+              {t.creator.cta}
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </div>
+      </section>
+
       <footer className="border-t border-zinc-200 py-8 text-center text-xs text-zinc-500 dark:border-zinc-800/80">
-        {t.landing.footer}
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 sm:flex-row">
+          <span>{t.landing.footer}</span>
+          <a
+            href={creatorHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-medium text-zinc-700 transition hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+          >
+            {t.creator.footerCredit}
+            <ArrowUpRight className="h-3 w-3" />
+          </a>
+        </div>
       </footer>
     </div>
   );

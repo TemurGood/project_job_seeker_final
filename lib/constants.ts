@@ -148,3 +148,11 @@ Manage your job alerts on LinkedIn.`;
 export const TELEGRAM_CHANNEL_URL =
   process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_URL ||
   "https://t.me/project_job_seeker";
+
+export const CREATOR_URL = (
+  process.env.NEXT_PUBLIC_CREATOR_URL || "https://goodheropage.vercel.app"
+).replace(/\/+$/, "");
+
+export function getCreatorProfileUrl(locale: "en" | "ru" | "uz"): string {
+  return `${CREATOR_URL}/?lang=${locale}`;
+}

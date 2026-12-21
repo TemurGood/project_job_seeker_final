@@ -34,6 +34,15 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = params.get("lang")?.trim().toLowerCase();
+      if (urlLang === "en" || urlLang === "ru" || urlLang === "uz") {
+        setLocaleState(urlLang);
+        window.localStorage.setItem(STORAGE_KEY, urlLang);
+        document.documentElement.lang = urlLang;
+        return;
+      }
+
       const saved = window.localStorage.getItem(STORAGE_KEY) as Locale | null;
       if (saved === "en" || saved === "ru" || saved === "uz") {
         setLocaleState(saved);

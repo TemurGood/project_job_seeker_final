@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { LanguageSwitcher, useLanguage } from "@/components/LanguageProvider";
 import { ThemeToggle } from "@/components/ThemeProvider";
-import { TELEGRAM_CHANNEL_URL } from "@/lib/constants";
+import { getCreatorProfileUrl, TELEGRAM_CHANNEL_URL } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
 
@@ -26,9 +26,10 @@ export default function DashboardShell({
   profile: Profile;
   children: React.ReactNode;
 }) {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
+  const creatorHref = getCreatorProfileUrl(locale);
 
   const navItems = [
     { href: "/", label: t.nav.home, icon: Home },
@@ -108,6 +109,15 @@ export default function DashboardShell({
             <LanguageSwitcher compact />
             <ThemeToggle compact />
           </div>
+
+          <a
+            href={creatorHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-center text-[11px] font-medium text-zinc-500 transition hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-200"
+          >
+            by Temur Yakhshiev ↗
+          </a>
 
           <a
             href={TELEGRAM_CHANNEL_URL}
