@@ -274,10 +274,14 @@ export default function SourcesClient({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-3 border-b border-slate-800/80 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-zinc-200 pb-5 dark:border-zinc-800/80 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">{t.sources.title}</h1>
-          <p className="mt-1 text-sm text-slate-400">{t.sources.subtitle}</p>
+          <h1 className="text-2xl font-bold text-zinc-950 dark:text-white">
+            {t.sources.title}
+          </h1>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            {t.sources.subtitle}
+          </p>
         </div>
 
         <button
@@ -286,7 +290,7 @@ export default function SourcesClient({
             setEmailModalOpen(true);
             setEmailResult(null);
           }}
-          className="inline-flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
+          className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 transition hover:border-zinc-500 dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
         >
           <Mail className="h-4 w-4" />
           {t.sources.testEmailBtn}
@@ -297,8 +301,8 @@ export default function SourcesClient({
         <div
           className={`mt-4 flex items-center justify-between rounded-xl border px-4 py-3 text-xs ${
             banner.type === "success"
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
-              : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+              ? "border-zinc-300 bg-white text-zinc-900 dark:border-white/25 dark:bg-white/10 dark:text-zinc-100"
+              : "border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-200"
           }`}
         >
           <span>{banner.text}</span>
@@ -309,15 +313,15 @@ export default function SourcesClient({
       )}
 
       {/* Active Sources List */}
-      <section className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+      <section className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-zinc-950 dark:text-white">
               {t.sources.configuredTitle}
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">
               {t.sources.activeLabel}:{" "}
-              <span className="font-mono font-semibold text-emerald-400">
+              <span className="font-mono font-semibold text-zinc-950 dark:text-white">
                 {activeCount}
               </span>{" "}
               /{" "}
@@ -329,9 +333,9 @@ export default function SourcesClient({
           </div>
         </div>
 
-        <div className="mt-4 divide-y divide-slate-800/80">
+        <div className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800/80">
           {sources.length === 0 ? (
-            <p className="py-6 text-center text-xs text-slate-500">
+            <p className="py-6 text-center text-xs text-zinc-500">
               {t.sources.noSources}
             </p>
           ) : (
@@ -342,14 +346,14 @@ export default function SourcesClient({
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[10px] uppercase text-slate-300">
+                    <span className="rounded border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[10px] uppercase text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                       {src.type.replace("ats_", "")}
                     </span>
-                    <p className="truncate text-sm font-medium text-white">
+                    <p className="truncate text-sm font-medium text-zinc-950 dark:text-white">
                       {src.name}
                     </p>
                   </div>
-                  <p className="mt-1 truncate font-mono text-xs text-slate-500">
+                  <p className="mt-1 truncate font-mono text-xs text-zinc-500">
                     {src.url_or_slug}
                   </p>
                 </div>
@@ -360,8 +364,8 @@ export default function SourcesClient({
                     onClick={() => handleToggle(src)}
                     className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                       src.is_active
-                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                        : "border-slate-700 bg-slate-800 text-slate-400 hover:text-white"
+                        ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
+                        : "border-zinc-300 bg-zinc-100 text-zinc-600 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-white"
                     }`}
                   >
                     {src.is_active ? t.common.active : t.common.paused}
@@ -369,7 +373,7 @@ export default function SourcesClient({
                   <button
                     type="button"
                     onClick={() => handleDelete(src.id)}
-                    className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-800 hover:text-rose-400"
+                    className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-rose-600 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-rose-400"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -385,15 +389,17 @@ export default function SourcesClient({
         {/* Empty Custom RSS / RSS.app Form */}
         <form
           onSubmit={handleAddRss}
-          className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5"
+          className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60"
         >
           <div className="flex items-center gap-2">
-            <Rss className="h-4 w-4 text-emerald-400" />
-            <h3 className="text-sm font-semibold text-white">
+            <Rss className="h-4 w-4 text-zinc-900 dark:text-white" />
+            <h3 className="text-sm font-semibold text-zinc-950 dark:text-white">
               {t.sources.addRssTitle}
             </h3>
           </div>
-          <p className="mt-1 text-xs text-slate-400">{t.sources.addRssDesc}</p>
+          <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+            {t.sources.addRssDesc}
+          </p>
 
           <div className="mt-4 space-y-3">
             <input
@@ -401,7 +407,7 @@ export default function SourcesClient({
               value={rssName}
               onChange={(e) => setRssName(e.target.value)}
               placeholder={t.sources.rssNamePlaceholder}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-500 dark:focus:border-white"
             />
             <input
               type="url"
@@ -409,12 +415,12 @@ export default function SourcesClient({
               value={rssUrl}
               onChange={(e) => setRssUrl(e.target.value)}
               placeholder="https://rss.app/feeds/your-linkedin-feed.xml"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 font-mono text-xs text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-500 dark:focus:border-white"
             />
             <button
               type="submit"
               disabled={addingRss}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
               {addingRss ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -429,15 +435,17 @@ export default function SourcesClient({
         {/* Add Greenhouse / Lever ATS Board */}
         <form
           onSubmit={handleAddAts}
-          className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5"
+          className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60"
         >
           <div className="flex items-center gap-2">
-            <Globe className="h-4 w-4 text-emerald-400" />
-            <h3 className="text-sm font-semibold text-white">
+            <Globe className="h-4 w-4 text-zinc-900 dark:text-white" />
+            <h3 className="text-sm font-semibold text-zinc-950 dark:text-white">
               {t.sources.addAtsTitle}
             </h3>
           </div>
-          <p className="mt-1 text-xs text-slate-400">{t.sources.addAtsDesc}</p>
+          <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+            {t.sources.addAtsDesc}
+          </p>
 
           <div className="mt-4 space-y-3">
             <div className="grid grid-cols-2 gap-3">
@@ -448,7 +456,7 @@ export default function SourcesClient({
                     e.target.value as "ats_greenhouse" | "ats_lever"
                   )
                 }
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-white"
               >
                 <option value="ats_greenhouse">Greenhouse</option>
                 <option value="ats_lever">Lever</option>
@@ -459,7 +467,7 @@ export default function SourcesClient({
                 value={atsSlug}
                 onChange={(e) => setAtsSlug(e.target.value)}
                 placeholder={t.sources.atsSlugPlaceholder}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 font-mono text-xs text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-500 dark:focus:border-white"
               />
             </div>
             <input
@@ -467,12 +475,12 @@ export default function SourcesClient({
               value={atsName}
               onChange={(e) => setAtsName(e.target.value)}
               placeholder={t.sources.atsNamePlaceholder}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-500 dark:focus:border-white"
             />
             <button
               type="submit"
               disabled={addingAts}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-zinc-200 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700"
             >
               {addingAts ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -482,8 +490,8 @@ export default function SourcesClient({
               {t.sources.addAtsBtn}
             </button>
 
-            <div className="border-t border-slate-800/80 pt-3">
-              <p className="mb-2 text-[11px] font-medium text-slate-400">
+            <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800/80">
+              <p className="mb-2 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                 {t.sources.euPresetsLabel}
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -497,7 +505,7 @@ export default function SourcesClient({
                       type="button"
                       disabled={alreadyAdded || addingAts}
                       onClick={() => handleQuickAddPreset(preset)}
-                      className="rounded-md border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[11px] font-medium text-sky-300 transition hover:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="rounded-md border border-zinc-300 bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-800 transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/20 dark:bg-white/10 dark:text-zinc-200 dark:hover:bg-white/20"
                     >
                       + {preset.slug} ({preset.hub})
                     </button>
@@ -510,19 +518,23 @@ export default function SourcesClient({
       </div>
 
       {/* Live MCP Inspector Panel */}
-      <section className="mt-6 rounded-2xl border border-emerald-500/30 bg-slate-900/70 p-5">
+      <section className="mt-6 rounded-2xl border border-zinc-300 bg-white p-5 shadow-xs dark:border-white/20 dark:bg-zinc-900/70">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-zinc-950 text-white dark:border-white/25 dark:bg-white/10 dark:text-white">
               <Cpu className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-white">
+              <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
                 {t.sources.inspectTitlePrefix}{" "}
-                <span className="font-mono text-emerald-400">/api/mcp</span>{" "}
+                <span className="font-mono underline decoration-zinc-400">
+                  /api/mcp
+                </span>{" "}
                 {t.sources.inspectTitleSuffix}
               </h2>
-              <p className="text-xs text-slate-400">{t.sources.inspectDesc}</p>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                {t.sources.inspectDesc}
+              </p>
             </div>
           </div>
 
@@ -530,7 +542,7 @@ export default function SourcesClient({
             type="button"
             onClick={handleInspectMcp}
             disabled={inspectingMcp}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
             {inspectingMcp ? (
               <>
@@ -547,7 +559,7 @@ export default function SourcesClient({
         </div>
 
         {mcpError && (
-          <div className="mt-4 flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300">
+          <div className="mt-4 flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">
             <AlertCircle className="h-4 w-4" />
             {mcpError}
           </div>
@@ -555,17 +567,17 @@ export default function SourcesClient({
 
         {mcpData && (
           <div className="mt-4 space-y-3">
-            <div className="flex flex-wrap items-center gap-3 text-xs text-emerald-300">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-800 dark:text-zinc-200">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4" />
                 {t.sources.connectedTo}{" "}
                 <span className="font-mono">{mcpData.endpoint}</span>
               </span>
-              <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+              <span className="rounded bg-zinc-100 px-2 py-0.5 font-mono text-[11px] text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                 {mcpData.toolCount} {t.sources.registeredTools}
               </span>
             </div>
-            <pre className="max-h-96 overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs text-emerald-200/90">
+            <pre className="max-h-96 overflow-auto rounded-xl border border-zinc-200 bg-zinc-50 p-4 font-mono text-xs text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
               {JSON.stringify(mcpData.tools, null, 2)}
             </pre>
           </div>
@@ -575,25 +587,25 @@ export default function SourcesClient({
       {/* Paste & Test LinkedIn Alert Email Modal */}
       {emailModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
           onClick={() => setEmailModalOpen(false)}
         >
           <div
-            className="w-full max-w-2xl rounded-2xl border border-slate-800 bg-[#090f1c] p-6 shadow-2xl"
+            className="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-[#0f0f12]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-base font-bold text-white">
+                <h3 className="text-base font-bold text-zinc-950 dark:text-white">
                   {t.sources.modalTitle}
                 </h3>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                   {t.sources.modalDesc}
                 </p>
               </div>
               <button
                 onClick={() => setEmailModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:text-white"
+                className="rounded-lg p-1 text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -604,7 +616,7 @@ export default function SourcesClient({
                 <button
                   type="button"
                   onClick={() => setEmailBody(SAMPLE_LINKEDIN_ALERT_EMAIL)}
-                  className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300 hover:bg-amber-500/20"
+                  className="rounded-md border border-zinc-300 bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-900 hover:bg-zinc-200 dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
                 >
                   {t.sources.loadSampleEmail}
                 </button>
@@ -615,7 +627,7 @@ export default function SourcesClient({
                 value={emailSubject}
                 onChange={(e) => setEmailSubject(e.target.value)}
                 placeholder={t.sources.subjectPlaceholder}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-white"
               />
 
               <textarea
@@ -624,11 +636,11 @@ export default function SourcesClient({
                 value={emailBody}
                 onChange={(e) => setEmailBody(e.target.value)}
                 placeholder={t.sources.bodyPlaceholder}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-300 bg-zinc-50 p-3 font-mono text-xs text-zinc-900 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-white"
               />
 
               {emailResult && (
-                <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+                <div className="rounded-lg border border-zinc-300 bg-zinc-100 p-3 text-xs text-zinc-900 dark:border-white/25 dark:bg-white/10 dark:text-zinc-100">
                   {emailResult}
                 </div>
               )}
@@ -637,14 +649,14 @@ export default function SourcesClient({
                 <button
                   type="button"
                   onClick={() => setEmailModalOpen(false)}
-                  className="rounded-lg border border-slate-700 px-4 py-2 text-xs text-slate-300 hover:bg-slate-800"
+                  className="rounded-lg border border-zinc-300 px-4 py-2 text-xs text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                 >
                   {t.common.close}
                 </button>
                 <button
                   type="submit"
                   disabled={testingEmail}
-                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
                 >
                   {testingEmail ? (
                     <>

@@ -12,6 +12,7 @@ import {
   Target,
 } from "lucide-react";
 import { LanguageSwitcher, useLanguage } from "@/components/LanguageProvider";
+import { ThemeToggle } from "@/components/ThemeProvider";
 import { createClient } from "@/lib/supabase/client";
 
 function LoginForm() {
@@ -69,27 +70,30 @@ function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl">
+    <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/80 dark:shadow-2xl">
       <div className="mb-6 flex items-center justify-between gap-2">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-zinc-950 text-white dark:border-white/25 dark:bg-white/10 dark:text-white">
             <Target className="h-5 w-5" />
           </div>
-          <span className="text-lg font-bold text-white">
-            FinSniper<span className="text-emerald-400">AI</span>
+          <span className="text-lg font-bold text-zinc-950 dark:text-white">
+            FinSniper<span className="text-zinc-500 dark:text-zinc-400">AI</span>
           </span>
         </Link>
-        <LanguageSwitcher compact />
+        <div className="flex items-center gap-1.5">
+          <ThemeToggle compact />
+          <LanguageSwitcher compact />
+        </div>
       </div>
 
-      <h1 className="text-2xl font-bold text-white">
+      <h1 className="text-2xl font-bold text-zinc-950 dark:text-white">
         {isSignUp ? t.login.titleSignUp : t.login.titleSignIn}
       </h1>
-      <p className="mt-1.5 text-sm text-slate-400">
+      <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
         {isSignUp ? t.login.descSignUp : t.login.descSignIn}
       </p>
 
-      <div className="mt-6 grid grid-cols-2 rounded-lg border border-slate-800 bg-slate-950 p-1 text-xs font-medium">
+      <div className="mt-6 grid grid-cols-2 rounded-lg border border-zinc-200 bg-zinc-100 p-1 text-xs font-medium dark:border-zinc-800 dark:bg-zinc-950">
         <button
           type="button"
           onClick={() => {
@@ -99,8 +103,8 @@ function LoginForm() {
           }}
           className={`rounded-md py-2 transition ${
             !isSignUp
-              ? "bg-slate-800 text-white"
-              : "text-slate-400 hover:text-slate-200"
+              ? "bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-white"
+              : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
           }`}
         >
           {t.login.tabSignIn}
@@ -114,8 +118,8 @@ function LoginForm() {
           }}
           className={`rounded-md py-2 transition ${
             isSignUp
-              ? "bg-slate-800 text-white"
-              : "text-slate-400 hover:text-slate-200"
+              ? "bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-white"
+              : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
           }`}
         >
           {t.login.tabSignUp}
@@ -123,42 +127,42 @@ function LoginForm() {
       </div>
 
       {error && (
-        <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300">
+        <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {info && (
-        <div className="mt-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-300">
+        <div className="mt-4 rounded-lg border border-zinc-300 bg-zinc-100 p-3 text-xs text-zinc-800 dark:border-white/25 dark:bg-white/10 dark:text-zinc-200">
           {info}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-300">
+          <label className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
             {t.login.emailLabel}
           </label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="analyst@institution.com"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-3 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-3 text-sm text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-500 dark:focus:border-white"
             />
           </div>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-300">
+          <label className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
             {t.login.passwordLabel}
           </label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
             <input
               type="password"
               required
@@ -166,7 +170,7 @@ function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={t.login.passwordPlaceholder}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-3 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-3 text-sm text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-500 dark:focus:border-white"
             />
           </div>
         </div>
@@ -174,7 +178,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
         >
           {loading ? (
             <>
@@ -195,12 +199,8 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#060b14] px-4 py-12">
-      <Suspense
-        fallback={
-          <div className="text-sm text-slate-400">Loading...</div>
-        }
-      >
+    <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 py-12 dark:bg-[#09090b]">
+      <Suspense fallback={<div className="text-sm text-zinc-500">Loading...</div>}>
         <LoginForm />
       </Suspense>
     </div>

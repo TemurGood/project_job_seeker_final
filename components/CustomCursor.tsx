@@ -107,21 +107,21 @@ export default function CustomCursor() {
 
   const ringClass =
     variant === "pointer"
-      ? "h-11 w-11 -ml-[22px] -mt-[22px] border-emerald-400/90 bg-emerald-400/12 shadow-[0_0_24px_rgba(16,185,129,0.35)]"
+      ? "h-11 w-11 -ml-[22px] -mt-[22px] border-zinc-950/90 bg-zinc-950/10 shadow-[0_0_22px_rgba(0,0,0,0.18)] dark:border-white/95 dark:bg-white/12 dark:shadow-[0_0_24px_rgba(255,255,255,0.28)]"
       : variant === "pressed"
-        ? "h-8 w-8 -ml-4 -mt-4 border-emerald-300 bg-emerald-400/25 shadow-[0_0_20px_rgba(16,185,129,0.5)]"
+        ? "h-8 w-8 -ml-4 -mt-4 border-zinc-950 bg-zinc-950/20 shadow-[0_0_16px_rgba(0,0,0,0.25)] dark:border-white dark:bg-white/25 dark:shadow-[0_0_22px_rgba(255,255,255,0.45)]"
         : variant === "text"
-          ? "h-7 w-1.5 -ml-[3px] -mt-3.5 rounded-full border-emerald-400/80 bg-emerald-400/20"
-          : "h-7 w-7 -ml-3.5 -mt-3.5 border-emerald-400/45 bg-transparent";
+          ? "h-7 w-1.5 -ml-[3px] -mt-3.5 rounded-full border-zinc-900/70 bg-zinc-900/15 dark:border-white/80 dark:bg-white/20"
+          : "h-7 w-7 -ml-3.5 -mt-3.5 border-zinc-900/40 bg-transparent dark:border-white/45";
 
   const dotClass =
     variant === "pointer"
-      ? "h-2 w-2 -ml-1 -mt-1 bg-emerald-300 scale-125"
+      ? "h-2 w-2 -ml-1 -mt-1 bg-zinc-950 scale-125 dark:bg-white"
       : variant === "pressed"
-        ? "h-2.5 w-2.5 -ml-[5px] -mt-[5px] bg-white scale-90"
+        ? "h-2.5 w-2.5 -ml-[5px] -mt-[5px] bg-zinc-950 scale-90 dark:bg-white"
         : variant === "text"
           ? "h-0 w-0 opacity-0"
-          : "h-1.5 w-1.5 -ml-[3px] -mt-[3px] bg-emerald-400";
+          : "h-1.5 w-1.5 -ml-[3px] -mt-[3px] bg-zinc-950 dark:bg-white";
 
   return (
     <div
@@ -130,12 +130,10 @@ export default function CustomCursor() {
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
-      {/* Trailing Flexible Ring */}
       <div
         ref={ringRef}
         className={`fixed left-0 top-0 rounded-full border transition-[width,height,margin,background-color,border-color,box-shadow] duration-200 ease-out will-change-transform ${ringClass}`}
       />
-      {/* Precision Inner Dot */}
       <div
         ref={dotRef}
         className={`fixed left-0 top-0 rounded-full transition-[width,height,margin,background-color,transform,opacity] duration-150 ease-out will-change-transform ${dotClass}`}

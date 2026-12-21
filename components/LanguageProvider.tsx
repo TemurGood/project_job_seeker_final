@@ -73,12 +73,12 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
 
   return (
     <div
-      className={`inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-0.5 ${
+      className={`inline-flex items-center gap-1 rounded-lg border border-zinc-300 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-950 ${
         compact ? "text-[11px]" : "text-xs"
       }`}
       aria-label="Language selector"
     >
-      <Globe className="ml-1.5 h-3.5 w-3.5 text-slate-500" />
+      <Globe className="ml-1.5 h-3.5 w-3.5 text-zinc-500" />
       {locales.map((loc) => (
         <button
           key={loc}
@@ -86,8 +86,8 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
           onClick={() => setLocale(loc)}
           className={`rounded-md px-2 py-1 font-mono font-semibold transition ${
             locale === loc
-              ? "bg-emerald-500/20 text-emerald-300"
-              : "text-slate-400 hover:text-white"
+              ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+              : "text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
           }`}
         >
           {LOCALE_LABELS[loc]}

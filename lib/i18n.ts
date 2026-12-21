@@ -30,8 +30,10 @@ export interface Dictionary {
     unlimited: string;
     perMonth: string;
     all: string;
+    openDashboard: string;
   };
   nav: {
+    home: string;
     architecture: string;
     modes: string;
     pricing: string;
@@ -237,8 +239,10 @@ export const translations: Record<Locale, Dictionary> = {
       unlimited: "Unlimited",
       perMonth: "/ month",
       all: "All",
+      openDashboard: "Dashboard",
     },
     nav: {
+      home: "Home",
       architecture: "Architecture",
       modes: "Candidate & Headhunter",
       pricing: "Pricing",
@@ -275,7 +279,7 @@ export const translations: Record<Locale, Dictionary> = {
         },
         {
           title: "Tailored Outreach Engine",
-          desc: "Generates crisp institutional Cover Letters & <400-char LinkedIn Cold DMs — or B2B Client Pitches & BD DMs in Headhunter mode.",
+          desc: "Generates crisp institutional Cover Letters & <300-word LinkedIn Cold DMs — or B2B Client Pitches & BD DMs in Headhunter mode.",
         },
         {
           title: "Real-Time Telegram Alerts",
@@ -385,9 +389,9 @@ export const translations: Record<Locale, Dictionary> = {
       outreachTitleCand: "Candidate Outreach Agent",
       outreachTitleHh: "Headhunter B2B Outreach Agent",
       outreachDescCand:
-        "Generates an institutional Cover Letter + <400-char LinkedIn Cold DM.",
+        "Generates an institutional Cover Letter + LinkedIn Cold DM (max 300 words).",
       outreachDescHh:
-        "Generates a Client Pitch Email + Hiring Manager LinkedIn BD DM.",
+        "Generates a Client Pitch Email + Hiring Manager LinkedIn BD DM (max 300 words).",
       generating: "Generating...",
       regenerateOutreach: "Regenerate Outreach",
       generateOutreach: "Generate Outreach",
@@ -395,7 +399,7 @@ export const translations: Record<Locale, Dictionary> = {
       clientPitchLabel: "B2B Client Pitch Email",
       coldDmLabel: "Recruiter / VP LinkedIn Cold DM",
       bdDmLabel: "Hiring Manager LinkedIn BD DM",
-      charsLabel: "chars",
+      charsLabel: "words / 300 max",
       clearRadar: "Clear Radar",
       clearingRadar: "Clearing...",
       clearConfirm: "Delete all saved jobs from your Radar? This cannot be undone.",
@@ -530,8 +534,10 @@ export const translations: Record<Locale, Dictionary> = {
       unlimited: "Без лимита",
       perMonth: "/ мес",
       all: "Все",
+      openDashboard: "Кабинет",
     },
     nav: {
+      home: "Главная",
       architecture: "Архитектура",
       modes: "Кандидат и Хедхантер",
       pricing: "Тарифы",
@@ -568,7 +574,7 @@ export const translations: Record<Locale, Dictionary> = {
         },
         {
           title: "Умный генератор Outreach",
-          desc: "Пишет чёткие Cover Letter и холодные LinkedIn DM (<400 знаков) для кандидатов — либо B2B-питчи и сообщения нанимающим менеджерам для хедхантеров.",
+          desc: "Пишет чёткие Cover Letter и холодные LinkedIn DM (до 300 слов) для кандидатов — либо B2B-питчи и сообщения нанимающим менеджерам для хедхантеров.",
         },
         {
           title: "Мгновенные алерты в Telegram",
@@ -678,9 +684,9 @@ export const translations: Record<Locale, Dictionary> = {
       outreachTitleCand: "Outreach-агент для кандидата",
       outreachTitleHh: "B2B Outreach-агент для хедхантера",
       outreachDescCand:
-        "Создаёт Cover Letter в стиле IB/PE и короткий LinkedIn Cold DM (<400 знаков).",
+        "Создаёт Cover Letter в стиле IB/PE и LinkedIn Cold DM (лимит до 300 слов).",
       outreachDescHh:
-        "Создаёт B2B Client Pitch Email и короткое BD-сообщение для Hiring Manager в LinkedIn.",
+        "Создаёт B2B Client Pitch Email и BD-сообщение для Hiring Manager в LinkedIn (до 300 слов).",
       generating: "Генерация...",
       regenerateOutreach: "Перегенерировать Outreach",
       generateOutreach: "Сгенерировать Outreach",
@@ -688,7 +694,7 @@ export const translations: Record<Locale, Dictionary> = {
       clientPitchLabel: "B2B-питч клиенту (Client Pitch Email)",
       coldDmLabel: "LinkedIn Cold DM рекрутеру / VP",
       bdDmLabel: "LinkedIn BD-сообщение Hiring Manager",
-      charsLabel: "знаков",
+      charsLabel: "слов / макс. 300",
       clearRadar: "Очистить радар",
       clearingRadar: "Очистка...",
       clearConfirm: "Удалить все найденные вакансии из радара? Это действие нельзя отменить.",
@@ -823,8 +829,10 @@ export const translations: Record<Locale, Dictionary> = {
       unlimited: "Cheksiz",
       perMonth: "/ oy",
       all: "Barchasi",
+      openDashboard: "Kabinet",
     },
     nav: {
+      home: "Bosh sahifa",
       architecture: "Arxitektura",
       modes: "Nomzod va Xedxanter",
       pricing: "Tariflar",
@@ -861,7 +869,7 @@ export const translations: Record<Locale, Dictionary> = {
         },
         {
           title: "Shaxsiylashtirilgan Outreach",
-          desc: "Nomzodlar uchun aniq Cover Letter va <400 belgili LinkedIn Cold DM — xedxanterlar uchun esa B2B Client Pitch va BD xabarlar yaratadi.",
+          desc: "Nomzodlar uchun aniq Cover Letter va 300 so'zgacha LinkedIn Cold DM — xedxanterlar uchun esa B2B Client Pitch va BD xabarlar yaratadi.",
         },
         {
           title: "Tezkor Telegram bildirishnomalar",
@@ -971,9 +979,9 @@ export const translations: Record<Locale, Dictionary> = {
       outreachTitleCand: "Nomzod uchun Outreach agenti",
       outreachTitleHh: "Xedxanter uchun B2B Outreach agenti",
       outreachDescCand:
-        "Institutsional Cover Letter + <400 belgili LinkedIn Cold DM yaratadi.",
+        "Institutsional Cover Letter + LinkedIn Cold DM (300 so'zgacha) yaratadi.",
       outreachDescHh:
-        "B2B Client Pitch Email + Hiring Manager uchun LinkedIn BD DM yaratadi.",
+        "B2B Client Pitch Email + Hiring Manager uchun LinkedIn BD DM (300 so'zgacha) yaratadi.",
       generating: "Yaratilmoqda...",
       regenerateOutreach: "Qayta yaratish",
       generateOutreach: "Outreach yaratish",
@@ -981,7 +989,7 @@ export const translations: Record<Locale, Dictionary> = {
       clientPitchLabel: "Mijoz uchun B2B Pitch Email",
       coldDmLabel: "Rekruter / VP uchun LinkedIn Cold DM",
       bdDmLabel: "Hiring Manager uchun LinkedIn BD DM",
-      charsLabel: "belgi",
+      charsLabel: "so'z / maks. 300",
       clearRadar: "Radarni tozalash",
       clearingRadar: "Tozalanmoqda...",
       clearConfirm: "Radardagi barcha eski vakansiyalarni o'chirasizmi? Bu amalni ortga qaytarib bo'lmaydi.",

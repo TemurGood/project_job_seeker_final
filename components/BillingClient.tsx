@@ -59,16 +59,20 @@ export default function BillingClient({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-5 dark:border-zinc-800/80">
         <div>
-          <h1 className="text-2xl font-bold text-white">{t.billing.title}</h1>
-          <p className="mt-1 text-sm text-slate-400">{t.billing.subtitle}</p>
+          <h1 className="text-2xl font-bold text-zinc-950 dark:text-white">
+            {t.billing.title}
+          </h1>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            {t.billing.subtitle}
+          </p>
         </div>
         <span
           className={`rounded-lg px-3 py-1 font-mono text-xs font-bold uppercase ${
             isPro
-              ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-              : "border border-slate-700 bg-slate-800 text-slate-300"
+              ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+              : "border border-zinc-300 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
           }`}
         >
           {t.billing.currentPlan}: {profile.plan}
@@ -76,65 +80,65 @@ export default function BillingClient({
       </div>
 
       {checkoutStatus === "success" && (
-        <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-xs text-emerald-200">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+        <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-zinc-300 bg-white p-4 text-xs text-zinc-900 dark:border-white/25 dark:bg-white/10 dark:text-zinc-100">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{t.billing.checkoutSuccess}</span>
         </div>
       )}
 
       {checkoutStatus === "canceled" && (
-        <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-200">
+        <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-200">
           {t.billing.checkoutCanceled}
         </div>
       )}
 
       {!webhookReady && (
-        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <span>{t.billing.webhookWarning}</span>
         </div>
       )}
 
       {error && (
-        <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-300">
+        <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-300">
           {error}
         </div>
       )}
 
       {/* Usage Bars */}
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+        <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-slate-300">
+            <span className="font-medium text-zinc-700 dark:text-zinc-300">
               {t.billing.activeSourcesUsage}
             </span>
-            <span className="font-mono text-slate-200">
+            <span className="font-mono text-zinc-950 dark:text-zinc-200">
               {activeSourcesCount} / {isPro ? "∞" : maxSources}
             </span>
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-800">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
             <div
-              className="h-full rounded-full bg-emerald-500 transition-all"
+              className="h-full rounded-full bg-zinc-950 transition-all dark:bg-white"
               style={{ width: `${sourcePct}%` }}
             />
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+        <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-slate-300">
+            <span className="font-medium text-zinc-700 dark:text-zinc-300">
               {t.billing.aiGenUsage}
             </span>
-            <span className="font-mono text-slate-200">
+            <span className="font-mono text-zinc-950 dark:text-zinc-200">
               {profile.ai_generations_used} / {isPro ? "∞" : maxAi}
             </span>
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-800">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
             <div
               className={`h-full rounded-full transition-all ${
                 !isPro && profile.ai_generations_used >= maxAi
                   ? "bg-amber-500"
-                  : "bg-emerald-500"
+                  : "bg-zinc-950 dark:bg-white"
               }`}
               style={{ width: `${aiPct}%` }}
             />
@@ -144,43 +148,51 @@ export default function BillingClient({
 
       {/* Plan Comparison */}
       <div className="mt-8 grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
-          <span className="rounded bg-slate-800 px-2.5 py-1 font-mono text-xs text-slate-300">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
+          <span className="rounded bg-zinc-100 px-2.5 py-1 font-mono text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
             {t.common.free}
           </span>
           <div className="mt-4 flex items-baseline gap-1">
-            <span className="font-mono text-3xl font-bold text-white">$0</span>
-            <span className="text-xs text-slate-400">{t.common.perMonth}</span>
+            <span className="font-mono text-3xl font-bold text-zinc-950 dark:text-white">
+              $0
+            </span>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">
+              {t.common.perMonth}
+            </span>
           </div>
-          <ul className="mt-5 space-y-2.5 text-xs text-slate-300">
+          <ul className="mt-5 space-y-2.5 text-xs text-zinc-700 dark:text-zinc-300">
             {t.billing.freeBullets.map((b) => (
               <li key={b} className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-900 dark:text-white" />
                 {b}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-emerald-500/50 bg-slate-900/90 p-6 shadow-lg shadow-emerald-500/10">
+        <div className="rounded-2xl border-2 border-zinc-950 bg-white p-6 shadow-lg dark:border-white/50 dark:bg-zinc-900/90 dark:shadow-white/5">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded bg-zinc-950 px-2.5 py-1 font-mono text-xs font-semibold text-white dark:bg-white dark:text-zinc-950">
               <Sparkles className="h-3.5 w-3.5" />
               {t.common.pro}
             </span>
-            <span className="inline-flex items-center gap-1 text-xs text-amber-400">
+            <span className="inline-flex items-center gap-1 text-xs text-zinc-600 dark:text-zinc-300">
               <ShieldCheck className="h-3.5 w-3.5" />
               {t.billing.stripeTestMode}
             </span>
           </div>
           <div className="mt-4 flex items-baseline gap-1">
-            <span className="font-mono text-3xl font-bold text-white">$29</span>
-            <span className="text-xs text-slate-400">{t.common.perMonth}</span>
+            <span className="font-mono text-3xl font-bold text-zinc-950 dark:text-white">
+              $29
+            </span>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">
+              {t.common.perMonth}
+            </span>
           </div>
-          <ul className="mt-5 space-y-2.5 text-xs text-slate-200">
+          <ul className="mt-5 space-y-2.5 text-xs text-zinc-800 dark:text-zinc-200">
             {t.billing.proBullets.map((b) => (
               <li key={b} className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-950 dark:text-white" />
                 {b}
               </li>
             ))}
@@ -190,7 +202,7 @@ export default function BillingClient({
             type="button"
             onClick={handleUpgrade}
             disabled={loading || isPro || !stripeReady}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 py-3 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
             {loading ? (
               <>
