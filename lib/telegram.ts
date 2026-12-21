@@ -1,4 +1,5 @@
-import type { Job } from "@/lib/types";
+import { matchesExcludeKeywords } from "@/lib/agencies";
+import type { Job, UserMode } from "@/lib/types";
 
 export interface TelegramSendResult {
   sent: boolean;
@@ -23,9 +24,32 @@ export async function sendTelegramJobAlert(
     | "match_score"
     | "match_verdict"
     | "external_url"
-  >,
-  mode: "candidate" | "recruiter" = "candidate"
+    | "is_agency"
+  > & { raw_description?: string },
+  mode: UserMode = "candidate",
+  excludeKeywords?: string[]
 ): Promise<TelegramSendResult> {
+  // Suppress Telegram alert for excluded stop-words
+  if (
+    matchesExcludeKeywords(
+      `${job.title} ${job.company} ${job.raw_description || ""}`,
+      excludeKeywords
+    )
+  ) {
+    return {
+      sent: false,
+      reason: "Skipped alert: matched user exclude_keywords.",
+    };
+  }
+
+  // Suppress agency alerts in Headhunter (recruiter) mode
+  if (mode === "recruiter" && Boolean(job.is_agency)) {
+    return {
+      sent: false,
+      reason: "Skipped alert: recruiting agency posting in Headhunter mode.",
+    };
+  }
+
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
 
@@ -38,12 +62,15 @@ export async function sendTelegramJobAlert(
 
   const modeLabel =
     mode === "recruiter" ? "Headhunter BD Lead" : "High-Match Career Alert";
+  const employerTypeLabel = job.is_agency
+    ? "🤝 Recruiting Agency"
+    : "🏢 Direct Employer";
 
   const message = [
     `🎯 <b>FinSniper AI — ${escapeHtml(modeLabel)} (${job.match_score}/10)</b>`,
     ``,
     `<b>${escapeHtml(job.title)}</b>`,
-    `🏛 <b>Company:</b> ${escapeHtml(job.company)}`,
+    `🏛 <b>Company:</b> ${escapeHtml(job.company)} (${employerTypeLabel})`,
     `📊 <b>Track:</b> ${escapeHtml(String(job.category))} · ${escapeHtml(String(job.seniority))}`,
     `📍 <b>Location:</b> ${escapeHtml(job.location || "Unspecified")}`,
     ``,

@@ -100,6 +100,7 @@ export async function POST(request: Request) {
       baseUrl: origin,
       maxJobs: 16,
       region,
+      customAgencies: profile.custom_agencies || [],
     });
 
     // 2. Scorer Agent -> Gemini 2.5 Flash
@@ -133,6 +134,7 @@ export async function POST(request: Request) {
             match_verdict: job.match_verdict,
             strengths: job.strengths,
             gaps: job.gaps,
+            is_agency: Boolean(job.is_agency),
             status: "new",
           },
           { onConflict: "user_id,external_url", ignoreDuplicates: true }
@@ -145,8 +147,12 @@ export async function POST(request: Request) {
 
       if (job.match_score >= 8) {
         highMatchCount++;
-        // Send Telegram alert for 8+ matches (Pro users or testing when bot env vars are configured)
-        const tgRes = await sendTelegramJobAlert(job, profile.mode);
+        // Send Telegram alert for 8+ matches (respecting exclude_keywords & Headhunter agency filter)
+        const tgRes = await sendTelegramJobAlert(
+          job,
+          profile.mode,
+          profile.exclude_keywords || []
+        );
         if (tgRes.sent) {
           telegramSentCount++;
           await supabase

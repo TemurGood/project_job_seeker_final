@@ -9,6 +9,13 @@ export type JobStatus = "new" | "applied" | "interview" | "rejected" | "archived
 export type JobCategory = "IB" | "M&A" | "PE" | "CorpFin" | "VC" | "Other";
 export type JobSeniority = "Analyst" | "Associate" | "VP" | "Director" | "Other";
 
+export interface UserFilters {
+  custom_agencies: string[];
+  exclude_keywords: string[];
+  custom_locations: string[];
+  custom_keywords: string[];
+}
+
 export interface Profile {
   id: string;
   email: string | null;
@@ -19,6 +26,10 @@ export interface Profile {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   ai_generations_used: number;
+  custom_agencies?: string[];
+  exclude_keywords?: string[];
+  custom_locations?: string[];
+  custom_keywords?: string[];
   created_at: string;
 }
 
@@ -51,6 +62,7 @@ export interface Job {
   cover_letter: string | null;
   linkedin_dm: string | null;
   telegram_sent: boolean;
+  is_agency?: boolean;
   created_at: string;
 }
 
@@ -74,6 +86,7 @@ export interface ScoutedJob {
   location: string;
   summary: string;
   raw_description: string;
+  is_agency: boolean;
   source_id?: string | null;
 }
 

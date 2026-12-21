@@ -110,7 +110,10 @@ export async function POST(request: Request) {
     );
 
     const uniqueRaw = deduplicateRawJobs(mcpResult.jobs, existingUrls);
-    const scouted = await classifyJobsWithScoutAgent(uniqueRaw);
+    const scouted = await classifyJobsWithScoutAgent(
+      uniqueRaw,
+      profile.custom_agencies || []
+    );
     const scored = await scoreJobsWithAgent({
       jobs: scouted,
       cvText: profile.cv_text,
@@ -138,6 +141,7 @@ export async function POST(request: Request) {
             match_verdict: job.match_verdict,
             strengths: job.strengths,
             gaps: job.gaps,
+            is_agency: Boolean(job.is_agency),
             status: "new",
           },
           { onConflict: "user_id,external_url", ignoreDuplicates: true }
@@ -149,7 +153,11 @@ export async function POST(request: Request) {
       insertedCount++;
 
       if (job.match_score >= 8) {
-        const tg = await sendTelegramJobAlert(job, profile.mode);
+        const tg = await sendTelegramJobAlert(
+          job,
+          profile.mode,
+          profile.exclude_keywords || []
+        );
         if (tg.sent) {
           telegramSentCount++;
           await db
@@ -170,6 +178,7 @@ export async function POST(request: Request) {
         company: j.company,
         category: j.category,
         match_score: j.match_score,
+        is_agency: j.is_agency,
         external_url: j.external_url,
       })),
     });

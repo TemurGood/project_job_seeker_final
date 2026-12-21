@@ -1,3 +1,4 @@
+import { detectKnownAgency } from "@/lib/agencies";
 import { isExplicitlyNonEu } from "@/lib/constants";
 import { generateGeminiJson, getGeminiClient } from "@/lib/gemini";
 import { callMcpTool } from "@/lib/mcp-client";
@@ -25,17 +26,38 @@ const VALID_SENIORITIES: JobSeniority[] = [
   "Other",
 ];
 
-function heuristicClassify(job: RawFeedJob): ScoutedJob {
+function heuristicClassify(
+  job: RawFeedJob,
+  customAgencies?: string[]
+): ScoutedJob {
   const hay = `${job.title} ${job.description}`.toLowerCase();
 
   let category: JobCategory = "Other";
-  if (hay.includes("investment bank") || hay.includes("ibd") || hay.includes("capital markets")) {
+  if (
+    hay.includes("investment bank") ||
+    hay.includes("ibd") ||
+    hay.includes("capital markets")
+  ) {
     category = "IB";
-  } else if (hay.includes("m&a") || hay.includes("mergers") || hay.includes("acquisitions") || hay.includes("corporate development") || hay.includes("corp dev")) {
+  } else if (
+    hay.includes("m&a") ||
+    hay.includes("mergers") ||
+    hay.includes("acquisitions") ||
+    hay.includes("corporate development") ||
+    hay.includes("corp dev")
+  ) {
     category = "M&A";
-  } else if (hay.includes("private equity") || hay.includes("buyout") || hay.includes("lbo")) {
+  } else if (
+    hay.includes("private equity") ||
+    hay.includes("buyout") ||
+    hay.includes("lbo")
+  ) {
     category = "PE";
-  } else if (hay.includes("venture capital") || hay.includes("vc ") || hay.includes("venture partner")) {
+  } else if (
+    hay.includes("venture capital") ||
+    hay.includes("vc ") ||
+    hay.includes("venture partner")
+  ) {
     category = "VC";
   } else if (
     hay.includes("finance") ||
@@ -49,15 +71,30 @@ function heuristicClassify(job: RawFeedJob): ScoutedJob {
   }
 
   let seniority: JobSeniority = "Other";
-  if (hay.includes("director") || hay.includes("md") || hay.includes("managing director") || hay.includes("head of")) {
+  if (
+    hay.includes("director") ||
+    hay.includes("md") ||
+    hay.includes("managing director") ||
+    hay.includes("head of")
+  ) {
     seniority = "Director";
-  } else if (hay.includes("vp") || hay.includes("vice president") || hay.includes("principal")) {
+  } else if (
+    hay.includes("vp") ||
+    hay.includes("vice president") ||
+    hay.includes("principal")
+  ) {
     seniority = "VP";
   } else if (hay.includes("associate")) {
     seniority = "Associate";
   } else if (hay.includes("analyst") || hay.includes("intern")) {
     seniority = "Analyst";
   }
+
+  const isAgency = detectKnownAgency(
+    job.company,
+    customAgencies,
+    job.description
+  );
 
   return {
     external_url: job.external_url,
@@ -68,6 +105,7 @@ function heuristicClassify(job: RawFeedJob): ScoutedJob {
     location: job.location || "Global / Remote",
     summary: job.description.slice(0, 320),
     raw_description: job.description.slice(0, 2000),
+    is_agency: isAgency,
     source_id: job.source_id ?? null,
   };
 }
@@ -98,13 +136,14 @@ export function deduplicateRawJobs(
 }
 
 export async function classifyJobsWithScoutAgent(
-  rawJobs: RawFeedJob[]
+  rawJobs: RawFeedJob[],
+  customAgencies?: string[]
 ): Promise<ScoutedJob[]> {
   if (rawJobs.length === 0) return [];
 
   const ai = getGeminiClient();
   if (!ai) {
-    return rawJobs.map(heuristicClassify);
+    return rawJobs.map((raw) => heuristicClassify(raw, customAgencies));
   }
 
   const results: ScoutedJob[] = [];
@@ -112,7 +151,14 @@ export async function classifyJobsWithScoutAgent(
 
   for (let i = 0; i < rawJobs.length; i += batchSize) {
     const batch = rawJobs.slice(i, i + batchSize);
-    const prompt = `You are FinSniper AI's Scout Agent. Normalize and classify these finance/IB/M&A/PE/VC/CorpFin job postings.
+    const prompt = `You are FinSniper AI's Scout Agent. Normalize and classify these finance/IB/M&A/PE/VC/CorpFin job postings, and detect whether each posting is published by a third-party recruiting / executive search agency (intermediary) vs a direct employer.
+
+MULTILINGUAL AGENCY DETECTION RULES (set "is_agency": true if the company is a recruiting/headhunting/executive-search firm OR if the job description signals a third-party recruiter in any of these languages):
+- EN: "our client", "partnered with a leading PE fund / boutique / bank", "on behalf of our client", "exclusively mandated", "acting for a", "confidential client"
+- DE (DACH): "im Auftrag unseres Kunden", "unser Mandant", "für unseren Mandanten", "Personalberatung", "im Kundenauftrag"
+- NL (Benelux): "onze opdrachtgever", "voor onze klant", "namens onze opdrachtgever", "werving en selectie"
+- FR (BeLux / CH): "pour le compte de notre client", "notre client recherche", "cabinet de recrutement"
+Otherwise set "is_agency": false for direct employers (banks, PE funds, fintechs, corporates hiring directly).
 
 For each item in the input array, return a JSON array of objects (same order) with:
 - "index": number
@@ -122,6 +168,7 @@ For each item in the input array, return a JSON array of objects (same order) wi
 - "seniority": one of "Analyst" | "Associate" | "VP" | "Director" | "Other"
 - "location": clean location string
 - "summary": concise 1-2 sentence summary of the role
+- "is_agency": boolean
 
 Input postings:
 ${JSON.stringify(
@@ -130,7 +177,7 @@ ${JSON.stringify(
     title: j.title,
     company: j.company,
     location: j.location,
-    description: j.description.slice(0, 600),
+    description: j.description.slice(0, 700),
   }))
 )}
 
@@ -146,6 +193,7 @@ Return ONLY a valid JSON array.`;
           seniority?: string;
           location?: string;
           summary?: string;
+          is_agency?: boolean;
         }>
       >({
         prompt,
@@ -156,7 +204,7 @@ Return ONLY a valid JSON array.`;
 
       batch.forEach((raw, idx) => {
         const aiItem = byIndex.get(idx);
-        const fallback = heuristicClassify(raw);
+        const fallback = heuristicClassify(raw, customAgencies);
         if (!aiItem) {
           results.push(fallback);
           return;
@@ -169,10 +217,16 @@ Return ONLY a valid JSON array.`;
           ? (aiItem.seniority as JobSeniority)
           : fallback.seniority;
 
+        const cleanCompany = (aiItem.company || raw.company).trim().slice(0, 100);
+        const finalIsAgency =
+          detectKnownAgency(cleanCompany, customAgencies, raw.description) ||
+          detectKnownAgency(raw.company, customAgencies) ||
+          Boolean(aiItem.is_agency);
+
         results.push({
           external_url: raw.external_url,
           title: (aiItem.title || raw.title).trim().slice(0, 220),
-          company: (aiItem.company || raw.company).trim().slice(0, 100),
+          company: cleanCompany,
           category: cat,
           seniority: sen,
           location: (aiItem.location || raw.location || "Global / Remote")
@@ -180,11 +234,14 @@ Return ONLY a valid JSON array.`;
             .slice(0, 120),
           summary: (aiItem.summary || fallback.summary).trim().slice(0, 500),
           raw_description: raw.description.slice(0, 2000),
+          is_agency: finalIsAgency,
           source_id: raw.source_id ?? null,
         });
       });
     } catch {
-      batch.forEach((raw) => results.push(heuristicClassify(raw)));
+      batch.forEach((raw) =>
+        results.push(heuristicClassify(raw, customAgencies))
+      );
     }
   }
 
@@ -197,12 +254,20 @@ export async function runScoutAgent(params: {
   baseUrl?: string;
   maxJobs?: number;
   region?: "eu" | "global";
+  customAgencies?: string[];
 }): Promise<{
   scoutedJobs: ScoutedJob[];
   rawCount: number;
   mcpErrors: string[];
 }> {
-  const { sources, existingUrls, baseUrl, maxJobs = 18, region = "eu" } = params;
+  const {
+    sources,
+    existingUrls,
+    baseUrl,
+    maxJobs = 18,
+    region = "eu",
+    customAgencies = [],
+  } = params;
   const activeSources = sources.filter((s) => s.is_active);
 
   const rssSources = activeSources.filter((s) => s.type === "rss");
@@ -289,7 +354,10 @@ export async function runScoutAgent(params: {
   await Promise.all(calls);
 
   const uniqueJobs = deduplicateRawJobs(rawJobs, existingUrls).slice(0, maxJobs);
-  const classified = await classifyJobsWithScoutAgent(uniqueJobs);
+  const classified = await classifyJobsWithScoutAgent(
+    uniqueJobs,
+    customAgencies
+  );
   const scoutedJobs =
     region === "eu"
       ? classified.filter(

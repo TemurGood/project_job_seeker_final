@@ -140,6 +140,33 @@ export interface Dictionary {
     deleteJob: string;
     regionEu: string;
     regionGlobal: string;
+    hideAgencies: string;
+    agencyBadge: string;
+    directBadge: string;
+    markAsAgency: string;
+    markAsDirect: string;
+    addFilterBtn: string;
+    locationsLabel: string;
+    keywordsLabel: string;
+    hiddenByStopWords: string;
+    showHidden: string;
+    hideExcluded: string;
+    filtersModalTitle: string;
+    filtersModalSubtitle: string;
+    secAgenciesTitle: string;
+    secAgenciesHint: string;
+    secAgenciesPlaceholder: string;
+    secExcludeTitle: string;
+    secExcludeHint: string;
+    secExcludePlaceholder: string;
+    secLocationsTitle: string;
+    secLocationsHint: string;
+    secLocationsPlaceholder: string;
+    secKeywordsTitle: string;
+    secKeywordsHint: string;
+    secKeywordsPlaceholder: string;
+    emptyTagList: string;
+    saveFiltersBtn: string;
     statuses: Record<string, string>;
   };
   profile: {
@@ -407,6 +434,38 @@ export const translations: Record<Locale, Dictionary> = {
       deleteJob: "Delete job",
       regionEu: "EU Only",
       regionGlobal: "Global",
+      hideAgencies: "Hide Agencies / Direct Only",
+      agencyBadge: "Agency",
+      directBadge: "Direct",
+      markAsAgency: "Mark as Agency",
+      markAsDirect: "Mark as Direct",
+      addFilterBtn: "+ Filter",
+      locationsLabel: "Locations",
+      keywordsLabel: "Verticals",
+      hiddenByStopWords: "hidden by stop-words",
+      showHidden: "Show",
+      hideExcluded: "Hide",
+      filtersModalTitle: "Custom Filters Manager",
+      filtersModalSubtitle:
+        "Add agencies, stop-words, regions, and verticals on the fly — applied instantly.",
+      secAgenciesTitle: "Custom Agencies / Blocked Companies",
+      secAgenciesHint:
+        "{count}+ European IB/M&A/PE recruiting agencies are already built-in by default. Add extra agencies to auto-flag all their roles.",
+      secAgenciesPlaceholder: "Type agency name & press Enter...",
+      secExcludeTitle: "Exclude Keywords (Stop-words)",
+      secExcludeHint:
+        "Immediately hides roles containing these words in the title or description (also suppresses Telegram alerts).",
+      secExcludePlaceholder: "e.g., Internship, Audit, Tax, Sales",
+      secLocationsTitle: "Custom Locations / Regions",
+      secLocationsHint:
+        "Adds or removes quick location filter chips right in the Radar bar.",
+      secLocationsPlaceholder: "e.g., London, Zurich, Frankfurt, DACH, Benelux",
+      secKeywordsTitle: "Priority Keywords / Verticals",
+      secKeywordsHint:
+        "Quick tag filters for specific deal types, sectors, or skills.",
+      secKeywordsPlaceholder: "e.g., TMT, Infrastructure, LBO, Coverage",
+      emptyTagList: "No tags added yet.",
+      saveFiltersBtn: "Save & Apply Filters",
       statuses: {
         new: "New",
         applied: "Applied",
@@ -702,6 +761,38 @@ export const translations: Record<Locale, Dictionary> = {
       deleteJob: "Удалить вакансию",
       regionEu: "Только ЕС",
       regionGlobal: "Весь мир",
+      hideAgencies: "Скрыть агентства / Только прямые",
+      agencyBadge: "Agency",
+      directBadge: "Direct",
+      markAsAgency: "Это агентство",
+      markAsDirect: "Прямой наниматель",
+      addFilterBtn: "+ Фильтр",
+      locationsLabel: "Локации",
+      keywordsLabel: "Теги",
+      hiddenByStopWords: "скрыто стоп-словами",
+      showHidden: "Показать",
+      hideExcluded: "Скрыть",
+      filtersModalTitle: "Управление фильтрами",
+      filtersModalSubtitle:
+        "Добавляйте агентства, стоп-слова, локации и вертикали на ходу — применяется мгновенно.",
+      secAgenciesTitle: "Свои агентства / Скрытые компании",
+      secAgenciesHint:
+        "{count}+ европейских IB/M&A/PE агентств уже встроены по умолчанию. Добавленные компании автоматически помечают все свои вакансии.",
+      secAgenciesPlaceholder: "Введите название агентства и нажмите Enter...",
+      secExcludeTitle: "Стоп-слова (Exclude Keywords)",
+      secExcludeHint:
+        "Сразу скрывают вакансии с этими словами в заголовке или описании (и блокируют алерты в Telegram).",
+      secExcludePlaceholder: "Напр., Internship, Audit, Tax, Sales",
+      secLocationsTitle: "Локации и регионы",
+      secLocationsHint:
+        "Управляют кнопками быстрого фильтра по регионам в шапке радара.",
+      secLocationsPlaceholder: "Напр., London, Zurich, DACH, Benelux, Nordics",
+      secKeywordsTitle: "Приоритетные теги / Вертикали",
+      secKeywordsHint:
+        "Быстрые кнопки-фильтры по секторам, типам сделок и навыкам.",
+      secKeywordsPlaceholder: "Напр., TMT, Infrastructure, LBO, Coverage",
+      emptyTagList: "Пока не добавлено ни одного тега.",
+      saveFiltersBtn: "Сохранить и применить",
       statuses: {
         new: "Новая",
         applied: "Отклик",
@@ -997,6 +1088,38 @@ export const translations: Record<Locale, Dictionary> = {
       deleteJob: "Vakansiyani o'chirish",
       regionEu: "Faqat Yevropa",
       regionGlobal: "Global",
+      hideAgencies: "Agentliklarni yashirish / Faqat to'g'ridan-to'g'ri",
+      agencyBadge: "Agency",
+      directBadge: "Direct",
+      markAsAgency: "Agentlik deb belgilash",
+      markAsDirect: "To'g'ridan-to'g'ri ish beruvchi",
+      addFilterBtn: "+ Filtr",
+      locationsLabel: "Hududlar",
+      keywordsLabel: "Teglar",
+      hiddenByStopWords: "stop-so'zlar bilan yashirildi",
+      showHidden: "Ko'rsatish",
+      hideExcluded: "Yashirish",
+      filtersModalTitle: "Shaxsiy filtrlar boshqaruvi",
+      filtersModalSubtitle:
+        "Agentliklar, stop-so'zlar, hududlar va yo'nalishlarni darhol qo'shing va o'zgartiring.",
+      secAgenciesTitle: "Shaxsiy agentliklar / Bloklangan kompaniyalar",
+      secAgenciesHint:
+        "{count}+ Yevropa IB/M&A/PE rekruting agentliklari allaqachon o'rnatilgan. Qo'shilgan kompaniyalarning barcha vakansiyalari avtomatik belgilanadi.",
+      secAgenciesPlaceholder: "Agentlik nomini kiriting va Enter bosing...",
+      secExcludeTitle: "Stop-so'zlar (Exclude Keywords)",
+      secExcludeHint:
+        "Sarlavha yoki tavsifida ushbu so'zlar bor vakansiyalarni darhol yashiradi (Telegramga ham yubormaydi).",
+      secExcludePlaceholder: "Masalan, Internship, Audit, Tax, Sales",
+      secLocationsTitle: "Hududlar va mintaqalar",
+      secLocationsHint:
+        "Radar panelidagi tezkor hudud tugmalarini qo'shadi yoki o'chiradi.",
+      secLocationsPlaceholder: "Masalan, London, Germany, DACH, Benelux",
+      secKeywordsTitle: "Ustuvor kalit so'zlar / Yo'nalishlar",
+      secKeywordsHint:
+        "Sektorlar, bitim turlari va ko'nikmalar bo'yicha tezkor filtr tugmalari.",
+      secKeywordsPlaceholder: "Masalan, TMT, Infrastructure, LBO, Coverage",
+      emptyTagList: "Hozircha teglar qo'shilmagan.",
+      saveFiltersBtn: "Saqlash va qo'llash",
       statuses: {
         new: "Yangi",
         applied: "Yuborildi",

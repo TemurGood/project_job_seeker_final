@@ -55,6 +55,7 @@ export async function GET(request: Request) {
       existingUrls,
       baseUrl: origin,
       maxJobs: 10,
+      customAgencies: profile.custom_agencies || [],
     });
 
     const scored = await scoreJobsWithAgent({
@@ -85,6 +86,7 @@ export async function GET(request: Request) {
             match_verdict: job.match_verdict,
             strengths: job.strengths,
             gaps: job.gaps,
+            is_agency: Boolean(job.is_agency),
             status: "new",
           },
           { onConflict: "user_id,external_url", ignoreDuplicates: true }
@@ -96,7 +98,11 @@ export async function GET(request: Request) {
       inserted++;
 
       if (job.match_score >= 8) {
-        const tg = await sendTelegramJobAlert(job, profile.mode);
+        const tg = await sendTelegramJobAlert(
+          job,
+          profile.mode,
+          profile.exclude_keywords || []
+        );
         if (tg.sent) {
           alerts++;
           await admin

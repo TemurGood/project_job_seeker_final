@@ -17,6 +17,10 @@ create table if not exists public.profiles (
   stripe_customer_id text,
   stripe_subscription_id text,
   ai_generations_used integer not null default 0,
+  custom_agencies text[] not null default '{}',
+  exclude_keywords text[] not null default '{}',
+  custom_locations text[] not null default '{London,Germany,DACH,Benelux,Nordics}',
+  custom_keywords text[] not null default '{}',
   created_at timestamptz not null default now()
 );
 
@@ -51,9 +55,17 @@ create table if not exists public.jobs (
   cover_letter text,
   linkedin_dm text,
   telegram_sent boolean not null default false,
+  is_agency boolean not null default false,
   created_at timestamptz not null default now(),
   constraint jobs_user_external_url_unique unique (user_id, external_url)
 );
+
+-- Idempotent column upgrades for existing installations
+alter table public.jobs add column if not exists is_agency boolean not null default false;
+alter table public.profiles add column if not exists custom_agencies text[] not null default '{}';
+alter table public.profiles add column if not exists exclude_keywords text[] not null default '{}';
+alter table public.profiles add column if not exists custom_locations text[] not null default '{London,Germany,DACH,Benelux,Nordics}';
+alter table public.profiles add column if not exists custom_keywords text[] not null default '{}';
 
 create index if not exists idx_jobs_user_id on public.jobs (user_id);
 create index if not exists idx_jobs_user_score on public.jobs (user_id, match_score desc);
