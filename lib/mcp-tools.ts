@@ -285,6 +285,60 @@ export async function runFetchAtsJobs(args: {
   return { jobs, errors };
 }
 
+const IGNORED_EMAIL_URL_PATTERNS = [
+  "unsubscribe",
+  "settings",
+  "preferences",
+  "help.linkedin.com",
+  "legal/",
+  "privacy",
+  "user-agreement",
+  "premium",
+  "learning",
+  "media.licdn.com",
+  "static.licdn.com",
+  "/jobs/alerts",
+  "/comm/jobs/alerts",
+  "/jobs/collections",
+  "/comm/jobs/collections",
+  "/jobs/tracker",
+  "/psettings",
+  "mypreferences",
+  "email-unsubscribe",
+  "manage-alerts",
+  "google.com/mail",
+];
+
+function canonicalizeEmailJobUrl(rawUrl: string): string | null {
+  const cleaned = rawUrl.replace(/[.,;)>\]"']+$/, "").trim();
+  const lower = cleaned.toLowerCase();
+
+  if (IGNORED_EMAIL_URL_PATTERNS.some((p) => lower.includes(p))) {
+    return null;
+  }
+
+  // Canonicalize real LinkedIn Job Alert URLs (/comm/jobs/view/12345?... -> /jobs/view/12345/)
+  const liJobIdMatch = cleaned.match(
+    /linkedin\.com\/(?:comm\/)?jobs\/view\/(\d+)/i
+  );
+  if (liJobIdMatch?.[1]) {
+    return `https://www.linkedin.com/jobs/view/${liJobIdMatch[1]}/`;
+  }
+
+  // Allow LinkedIn job search links (e.g. demo alerts)
+  if (/linkedin\.com\/(?:comm\/)?jobs\/search/i.test(cleaned)) {
+    return cleaned;
+  }
+
+  // Skip other generic LinkedIn navigation/footer URLs (profile, feed, homepage, etc.)
+  if (/linkedin\.com/i.test(cleaned)) {
+    return null;
+  }
+
+  // Allow non-LinkedIn external career/ATS links if present
+  return cleaned;
+}
+
 export function runParseLinkedInEmailAlert(args: {
   rawEmailText: string;
   subject?: string;
@@ -305,47 +359,64 @@ export function runParseLinkedInEmailAlert(args: {
     const match = line.match(urlRegex);
     if (!match) continue;
 
-    const url = match[1].replace(/[.,;]+$/, "");
-    if (
-      url.includes("unsubscribe") ||
-      url.includes("settings") ||
-      url.includes("preferences") ||
-      seenUrls.has(url)
-    ) {
+    const canonicalUrl = canonicalizeEmailJobUrl(match[1]);
+    if (!canonicalUrl || seenUrls.has(canonicalUrl)) {
       continue;
     }
 
-    // Look back 1-3 lines for title & company/location
-    const prev1 = lines[i - 1] || "";
-    const prev2 = lines[i - 2] || "";
+    // Look back 1-4 non-URL lines for title, company, and location
+    const prevLines: string[] = [];
+    for (let j = i - 1; j >= Math.max(0, i - 5); j--) {
+      const candidate = lines[j];
+      if (urlRegex.test(candidate)) break;
+      if (/^(view job|apply now|see job|fast growing|actively recruiting|be an early applicant)/i.test(candidate)) {
+        continue;
+      }
+      prevLines.unshift(candidate);
+      if (prevLines.length >= 3) break;
+    }
+
+    const last = prevLines[prevLines.length - 1] || "";
+    const secondLast = prevLines[prevLines.length - 2] || "";
+    const thirdLast = prevLines[prevLines.length - 3] || "";
 
     let title = "";
     let company = "LinkedIn Employer";
     let location = "Unspecified";
 
-    if (prev1.includes("·") || prev1.includes(" - ") || prev1.includes(" | ")) {
-      const parts = prev1.split(/[·|]| - /).map((p) => p.trim());
+    if (last.includes("·") || last.includes(" - ") || last.includes(" | ")) {
+      // Format: Title \n Company · Location \n URL
+      const parts = last.split(/[·|]| - /).map((p) => p.trim());
       company = parts[0] || company;
       location = parts.slice(1).join(" · ") || location;
-      title = prev2.replace(/^\d+\.\s*/, "").trim();
-    } else if (prev1 && !urlRegex.test(prev1)) {
-      title = prev1.replace(/^\d+\.\s*/, "").trim();
-      if (prev2 && !urlRegex.test(prev2) && prev2.length < 80) {
-        company = prev2.replace(/^\d+\.\s*/, "").trim();
+      title = secondLast.replace(/^\d+\.\s*/, "").trim();
+    } else if (prevLines.length >= 3) {
+      // Real LinkedIn plain-text format: Title \n Company \n Location \n View job: URL
+      title = thirdLast.replace(/^\d+\.\s*/, "").trim();
+      company = secondLast.replace(/^\d+\.\s*/, "").trim() || company;
+      location = last || location;
+    } else if (last) {
+      title = last.replace(/^\d+\.\s*/, "").trim();
+      if (secondLast && secondLast.length < 80) {
+        company = secondLast.replace(/^\d+\.\s*/, "").trim();
       }
     }
 
     if (!title) {
-      title = args.subject?.replace(/^Subject:\s*/i, "").trim() || "LinkedIn Finance Opportunity";
+      title =
+        args.subject?.replace(/^Subject:\s*/i, "").trim() ||
+        "LinkedIn Finance Opportunity";
     }
 
-    seenUrls.add(url);
+    seenUrls.add(canonicalUrl);
     jobs.push({
-      external_url: url,
+      external_url: canonicalUrl,
       title: title.slice(0, 200),
       company: company.slice(0, 100),
       location: location.slice(0, 120),
-      description: `Forwarded LinkedIn Job Alert${args.subject ? ` (${args.subject})` : ""}: ${title} at ${company} (${location}).`,
+      description: `Forwarded LinkedIn Job Alert${
+        args.subject ? ` (${args.subject})` : ""
+      }: ${title} at ${company} (${location}).`,
       source_name: "LinkedIn Email Alert",
     });
   }
