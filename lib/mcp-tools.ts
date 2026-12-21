@@ -1,0 +1,313 @@
+import Parser from "rss-parser";
+import { FINANCE_KEYWORDS } from "@/lib/constants";
+import type { RawFeedJob } from "@/lib/types";
+
+const rssParser = new Parser({
+  timeout: 10000,
+  headers: {
+    "User-Agent":
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    Accept: "application/rss+xml, application/xml, text/xml, */*",
+  },
+});
+
+function stripHtml(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function matchesKeywords(text: string, keywords: string[]): boolean {
+  if (!keywords.length) return true;
+  const hay = text.toLowerCase();
+  return keywords.some((kw) => hay.includes(kw.toLowerCase()));
+}
+
+export async function runFetchRssJobs(args: {
+  urls: string[];
+  limitPerFeed?: number;
+}): Promise<{ jobs: RawFeedJob[]; errors: Array<{ url: string; error: string }> }> {
+  const limit = Math.min(Math.max(args.limitPerFeed ?? 12, 1), 30);
+  const jobs: RawFeedJob[] = [];
+  const errors: Array<{ url: string; error: string }> = [];
+
+  await Promise.all(
+    args.urls.map(async (url) => {
+      const cleanUrl = url.trim();
+      if (!cleanUrl) return;
+      try {
+        const res = await fetch(cleanUrl, {
+          headers: {
+            "User-Agent":
+              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            Accept:
+              "application/rss+xml, application/atom+xml, application/xml, text/xml, */*",
+          },
+          signal: AbortSignal.timeout(10000),
+        });
+
+        if (!res.ok) {
+          errors.push({ url: cleanUrl, error: `HTTP ${res.status}` });
+          return;
+        }
+
+        const xml = await res.text();
+        const feed = await rssParser.parseString(xml);
+        const feedTitle = feed.title || cleanUrl;
+
+        for (const item of (feed.items || []).slice(0, limit)) {
+          const link = (item.link || item.guid || "").trim();
+          const title = (item.title || "").trim();
+          if (!link || !title) continue;
+
+          const desc = stripHtml(
+            item.contentSnippet || item.content || item.summary || ""
+          ).slice(0, 1500);
+
+          // Try to infer company from "Title - Company" or "Title at Company"
+          let company = feedTitle.replace(/\s*-\s*Google News.*/i, "").trim();
+          const atMatch = title.match(/\s+at\s+([^|–-]+)$/i);
+          const dashMatch = title.match(/\s+[-–|]\s+([^|–-]+)$/);
+          if (atMatch?.[1]) {
+            company = atMatch[1].trim();
+          } else if (dashMatch?.[1] && dashMatch[1].length < 50) {
+            company = dashMatch[1].trim();
+          }
+
+          jobs.push({
+            external_url: link,
+            title: title.slice(0, 220),
+            company: company.slice(0, 100) || "Finance Employer",
+            location: "Global / Remote",
+            description: desc || title,
+            published_at: item.isoDate || item.pubDate || undefined,
+            source_name: feedTitle,
+          });
+        }
+      } catch (err) {
+        errors.push({
+          url: cleanUrl,
+          error: err instanceof Error ? err.message : "Failed to parse RSS feed",
+        });
+      }
+    })
+  );
+
+  return { jobs, errors };
+}
+
+interface GreenhouseJob {
+  id: number;
+  title: string;
+  absolute_url: string;
+  location?: { name?: string };
+  updated_at?: string;
+  departments?: Array<{ name?: string }>;
+  content?: string;
+}
+
+interface LeverPosting {
+  id: string;
+  text: string;
+  hostedUrl: string;
+  categories?: {
+    location?: string;
+    team?: string;
+    department?: string;
+    commitment?: string;
+  };
+  descriptionPlain?: string;
+  description?: string;
+  createdAt?: number;
+}
+
+export async function runFetchAtsJobs(args: {
+  boards: Array<{ provider: "greenhouse" | "lever"; slug: string }>;
+  keywords?: string[];
+}): Promise<{ jobs: RawFeedJob[]; errors: Array<{ board: string; error: string }> }> {
+  const keywords =
+    args.keywords && args.keywords.length > 0 ? args.keywords : FINANCE_KEYWORDS;
+  const jobs: RawFeedJob[] = [];
+  const errors: Array<{ board: string; error: string }> = [];
+
+  await Promise.all(
+    args.boards.map(async (board) => {
+      const slug = board.slug.trim().toLowerCase();
+      if (!slug) return;
+      const companyLabel = slug.charAt(0).toUpperCase() + slug.slice(1);
+
+      try {
+        if (board.provider === "greenhouse") {
+          const endpoint = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(
+            slug
+          )}/jobs`;
+          const res = await fetch(endpoint, {
+            headers: { Accept: "application/json" },
+            signal: AbortSignal.timeout(10000),
+          });
+          if (!res.ok) {
+            errors.push({
+              board: `greenhouse:${slug}`,
+              error: `HTTP ${res.status}`,
+            });
+            return;
+          }
+
+          const data = (await res.json()) as { jobs?: GreenhouseJob[] };
+          const list = data.jobs || [];
+
+          let matchedCount = 0;
+          for (const item of list) {
+            if (matchedCount >= 12) break;
+            const deptText = (item.departments || [])
+              .map((d) => d.name || "")
+              .join(" ");
+            const searchable = `${item.title} ${deptText}`;
+            if (!matchesKeywords(searchable, keywords)) continue;
+
+            matchedCount++;
+            jobs.push({
+              external_url: item.absolute_url,
+              title: item.title,
+              company: companyLabel,
+              location: item.location?.name || "Unspecified",
+              description: stripHtml(
+                item.content || `${item.title} at ${companyLabel}. Department: ${deptText || "Finance & Strategy"}.`
+              ).slice(0, 1500),
+              published_at: item.updated_at,
+              source_name: `Greenhouse (${companyLabel})`,
+            });
+          }
+        } else if (board.provider === "lever") {
+          const endpoint = `https://api.lever.co/v0/postings/${encodeURIComponent(
+            slug
+          )}?mode=json`;
+          const res = await fetch(endpoint, {
+            headers: { Accept: "application/json" },
+            signal: AbortSignal.timeout(10000),
+          });
+          if (!res.ok) {
+            errors.push({
+              board: `lever:${slug}`,
+              error: `HTTP ${res.status}`,
+            });
+            return;
+          }
+
+          const list = (await res.json()) as LeverPosting[];
+          let matchedCount = 0;
+          for (const item of list) {
+            if (matchedCount >= 12) break;
+            const catText = [
+              item.categories?.department,
+              item.categories?.team,
+            ]
+              .filter(Boolean)
+              .join(" ");
+            const searchable = `${item.text} ${catText}`;
+            if (!matchesKeywords(searchable, keywords)) continue;
+
+            matchedCount++;
+            jobs.push({
+              external_url: item.hostedUrl,
+              title: item.text,
+              company: companyLabel,
+              location: item.categories?.location || "Unspecified",
+              description: stripHtml(
+                item.descriptionPlain ||
+                  item.description ||
+                  `${item.text} at ${companyLabel} (${catText || "Finance"})`
+              ).slice(0, 1500),
+              published_at: item.createdAt
+                ? new Date(item.createdAt).toISOString()
+                : undefined,
+              source_name: `Lever (${companyLabel})`,
+            });
+          }
+        }
+      } catch (err) {
+        errors.push({
+          board: `${board.provider}:${slug}`,
+          error: err instanceof Error ? err.message : "ATS fetch failed",
+        });
+      }
+    })
+  );
+
+  return { jobs, errors };
+}
+
+export function runParseLinkedInEmailAlert(args: {
+  rawEmailText: string;
+  subject?: string;
+}): { jobs: RawFeedJob[]; count: number } {
+  const text = args.rawEmailText || "";
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const jobs: RawFeedJob[] = [];
+  const seenUrls = new Set<string>();
+
+  const urlRegex = /(https?:\/\/[^\s)>"']+)/i;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const match = line.match(urlRegex);
+    if (!match) continue;
+
+    const url = match[1].replace(/[.,;]+$/, "");
+    if (
+      url.includes("unsubscribe") ||
+      url.includes("settings") ||
+      url.includes("preferences") ||
+      seenUrls.has(url)
+    ) {
+      continue;
+    }
+
+    // Look back 1-3 lines for title & company/location
+    const prev1 = lines[i - 1] || "";
+    const prev2 = lines[i - 2] || "";
+
+    let title = "";
+    let company = "LinkedIn Employer";
+    let location = "Unspecified";
+
+    if (prev1.includes("·") || prev1.includes(" - ") || prev1.includes(" | ")) {
+      const parts = prev1.split(/[·|]| - /).map((p) => p.trim());
+      company = parts[0] || company;
+      location = parts.slice(1).join(" · ") || location;
+      title = prev2.replace(/^\d+\.\s*/, "").trim();
+    } else if (prev1 && !urlRegex.test(prev1)) {
+      title = prev1.replace(/^\d+\.\s*/, "").trim();
+      if (prev2 && !urlRegex.test(prev2) && prev2.length < 80) {
+        company = prev2.replace(/^\d+\.\s*/, "").trim();
+      }
+    }
+
+    if (!title) {
+      title = args.subject?.replace(/^Subject:\s*/i, "").trim() || "LinkedIn Finance Opportunity";
+    }
+
+    seenUrls.add(url);
+    jobs.push({
+      external_url: url,
+      title: title.slice(0, 200),
+      company: company.slice(0, 100),
+      location: location.slice(0, 120),
+      description: `Forwarded LinkedIn Job Alert${args.subject ? ` (${args.subject})` : ""}: ${title} at ${company} (${location}).`,
+      source_name: "LinkedIn Email Alert",
+    });
+  }
+
+  return { jobs, count: jobs.length };
+}

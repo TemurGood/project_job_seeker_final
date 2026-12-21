@@ -1,0 +1,174 @@
+import { NextResponse } from "next/server";
+import { runScoutAgent } from "@/lib/agents/scout";
+import { scoreJobsWithAgent } from "@/lib/agents/scorer";
+import { PLAN_LIMITS } from "@/lib/constants";
+import { createClient } from "@/lib/supabase/server";
+import { sendTelegramJobAlert } from "@/lib/telegram";
+import type { Profile, Source } from "@/lib/types";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+export async function POST(request: Request) {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { data: profileData, error: profileError } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
+
+    if (profileError || !profileData) {
+      return NextResponse.json(
+        {
+          error:
+            "Profile not found. Make sure supabase/schema.sql has been applied.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const profile = profileData as Profile;
+
+    const { data: sourcesData, error: sourcesError } = await supabase
+      .from("sources")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("is_active", true)
+      .order("created_at", { ascending: true });
+
+    if (sourcesError) {
+      return NextResponse.json(
+        { error: sourcesError.message },
+        { status: 500 }
+      );
+    }
+
+    const activeSources = (sourcesData || []) as Source[];
+    if (activeSources.length === 0) {
+      return NextResponse.json(
+        {
+          error:
+            "No active sources enabled. Enable at least one RSS or ATS source in Sources & MCP.",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Enforce server-side plan cap on active sources scanned
+    const maxSources =
+      profile.plan === "pro"
+        ? activeSources.length
+        : PLAN_LIMITS.free.maxActiveSources;
+    const sourcesToScan = activeSources.slice(0, maxSources);
+
+    const { data: existingJobs } = await supabase
+      .from("jobs")
+      .select("external_url")
+      .eq("user_id", user.id);
+
+    const existingUrls = new Set<string>(
+      (existingJobs || []).map((j) => String(j.external_url))
+    );
+
+    const origin = new URL(request.url).origin;
+
+    // 1. Scout Agent -> MCP Client -> /api/mcp
+    const { scoutedJobs, rawCount, mcpErrors } = await runScoutAgent({
+      sources: sourcesToScan,
+      existingUrls,
+      baseUrl: origin,
+      maxJobs: 16,
+    });
+
+    // 2. Scorer Agent -> Gemini 2.5 Flash
+    const scoredJobs = await scoreJobsWithAgent({
+      jobs: scoutedJobs,
+      cvText: profile.cv_text,
+      targetRoles: profile.target_roles,
+      mode: profile.mode,
+    });
+
+    // 3. Persist jobs & send Telegram alerts for 8+ matches
+    let insertedCount = 0;
+    let highMatchCount = 0;
+    let telegramSentCount = 0;
+
+    for (const job of scoredJobs) {
+      const { data: inserted, error: insertError } = await supabase
+        .from("jobs")
+        .upsert(
+          {
+            user_id: user.id,
+            source_id: job.source_id ?? null,
+            external_url: job.external_url,
+            title: job.title,
+            company: job.company,
+            category: job.category,
+            seniority: job.seniority,
+            location: job.location,
+            raw_description: job.raw_description,
+            match_score: job.match_score,
+            match_verdict: job.match_verdict,
+            strengths: job.strengths,
+            gaps: job.gaps,
+            status: "new",
+          },
+          { onConflict: "user_id,external_url", ignoreDuplicates: true }
+        )
+        .select("*")
+        .maybeSingle();
+
+      if (insertError || !inserted) continue;
+      insertedCount++;
+
+      if (job.match_score >= 8) {
+        highMatchCount++;
+        // Send Telegram alert for 8+ matches (Pro users or testing when bot env vars are configured)
+        const tgRes = await sendTelegramJobAlert(job, profile.mode);
+        if (tgRes.sent) {
+          telegramSentCount++;
+          await supabase
+            .from("jobs")
+            .update({ telegram_sent: true })
+            .eq("id", inserted.id);
+        }
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      sourcesScanned: sourcesToScan.length,
+      rawCount,
+      newJobsAnalyzed: scoredJobs.length,
+      insertedCount,
+      highMatchCount,
+      telegramSentCount,
+      mcpErrors,
+      geminiConfigured: Boolean(
+        process.env.GEMINI_API_KEY &&
+          !process.env.GEMINI_API_KEY.startsWith("your_")
+      ),
+    });
+  } catch (err) {
+    return NextResponse.json(
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : "Radar scan failed unexpectedly",
+      },
+      { status: 500 }
+    );
+  }
+}
