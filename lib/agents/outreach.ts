@@ -1,4 +1,4 @@
-import { GEMINI_MODEL, extractJsonFromText, getGeminiClient } from "@/lib/gemini";
+import { generateGeminiJson } from "@/lib/gemini";
 import type { Job, OutreachResult, UserMode } from "@/lib/types";
 
 export async function generateOutreachWithAgent(params: {
@@ -11,13 +11,6 @@ export async function generateOutreachWithAgent(params: {
   mode: UserMode;
 }): Promise<OutreachResult> {
   const { job, cvText, targetRoles, mode } = params;
-  const ai = getGeminiClient();
-
-  if (!ai) {
-    throw new Error(
-      "GEMINI_API_KEY is not configured. Please add a valid Gemini API key in .env.local to generate AI outreach."
-    );
-  }
 
   const modeInstructions =
     mode === "recruiter"
@@ -49,16 +42,10 @@ ${(cvText || "Institutional finance professional with strong financial modeling,
 
 Return ONLY valid JSON with keys "cover_letter" (string) and "linkedin_dm" (string).`;
 
-  const response = await ai.models.generateContent({
-    model: GEMINI_MODEL,
-    contents: prompt,
-    config: {
-      responseMimeType: "application/json",
-      temperature: 0.4,
-    },
+  const parsed = await generateGeminiJson<OutreachResult>({
+    prompt,
+    temperature: 0.4,
   });
-
-  const parsed = extractJsonFromText<OutreachResult>(response.text || "{}");
 
   if (!parsed.cover_letter || !parsed.linkedin_dm) {
     throw new Error("Gemini returned an incomplete outreach payload.");

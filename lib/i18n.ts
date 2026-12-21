@@ -258,7 +258,7 @@ export const translations: Record<Locale, Dictionary> = {
       ctaTelegram: "Live Telegram Alerts Channel",
       stats: [
         { label: "MCP Protocol", value: "3 Live Tools", sub: "RSS · ATS · Email" },
-        { label: "AI Agent Pipeline", value: "Scout → Scorer", sub: "Gemini 2.5 Flash" },
+        { label: "AI Agent Pipeline", value: "Scout → Scorer", sub: "Gemini 3.5 Flash" },
         { label: "Outreach Modes", value: "2 Modes", sub: "Candidate & Headhunter" },
         { label: "Alert Threshold", value: "8+ / 10 Score", sub: "Instant Telegram Push" },
       ],
@@ -271,7 +271,7 @@ export const translations: Record<Locale, Dictionary> = {
         },
         {
           title: "Scout & Scorer AI Agents",
-          desc: "Server-side Gemini 2.5 Flash agents deduplicate roles, classify IB/M&A/PE/VC/CorpFin tracks, and score every role 1–10 against your CV.",
+          desc: "Server-side Gemini 3.5 Flash agents deduplicate roles, classify IB/M&A/PE/VC/CorpFin tracks, and score every role 1–10 against your CV.",
         },
         {
           title: "Tailored Outreach Engine",
@@ -320,7 +320,7 @@ export const translations: Record<Locale, Dictionary> = {
       ],
       proCta: "Upgrade to Pro ($29/mo)",
       footer:
-        "FinSniper AI · Institutional IB / M&A / Private Equity Job & Lead Sniper · Powered by MCP, Gemini 2.5 Flash, Supabase & Stripe",
+        "FinSniper AI · Institutional IB / M&A / Private Equity Job & Lead Sniper · Powered by MCP, Gemini 3.5 Flash, Supabase & Stripe",
     },
     login: {
       authBadge: "Supabase Auth",
@@ -346,7 +346,7 @@ export const translations: Record<Locale, Dictionary> = {
     radar: {
       title: "AI Radar Feed",
       subtitle:
-        "Live IB, M&A, Private Equity & CorpDev opportunities via /api/mcp + Gemini 2.5 Flash",
+        "Live IB, M&A, Private Equity & CorpDev opportunities via /api/mcp + Gemini 3.5 Flash",
       runScan: "Run AI Radar Scan",
       scanStages: [
         "Calling MCP Server (/api/mcp)...",
@@ -551,7 +551,7 @@ export const translations: Record<Locale, Dictionary> = {
       ctaTelegram: "Живой Telegram-канал алертов",
       stats: [
         { label: "Протокол MCP", value: "3 живых тула", sub: "RSS · ATS · Email" },
-        { label: "ИИ-конвейер", value: "Scout → Scorer", sub: "Gemini 2.5 Flash" },
+        { label: "ИИ-конвейер", value: "Scout → Scorer", sub: "Gemini 3.5 Flash" },
         { label: "Режимы Outreach", value: "2 режима", sub: "Кандидат и Хедхантер" },
         { label: "Порог алертов", value: "8+ / 10 баллов", sub: "Мгновенно в Telegram" },
       ],
@@ -564,7 +564,7 @@ export const translations: Record<Locale, Dictionary> = {
         },
         {
           title: "ИИ-агенты Scout и Scorer",
-          desc: "Серверные агенты Gemini 2.5 Flash убирают дубликаты, классифицируют треки IB/M&A/PE/VC/CorpFin и выставляют оценку 1–10 по вашему резюме.",
+          desc: "Серверные агенты Gemini 3.5 Flash убирают дубликаты, классифицируют треки IB/M&A/PE/VC/CorpFin и выставляют оценку 1–10 по вашему резюме.",
         },
         {
           title: "Умный генератор Outreach",
@@ -613,7 +613,7 @@ export const translations: Record<Locale, Dictionary> = {
       ],
       proCta: "Перейти на Pro ($29/мес)",
       footer:
-        "FinSniper AI · Институциональный снайпер вакансий и лидов IB / M&A / Private Equity · MCP, Gemini 2.5 Flash, Supabase и Stripe",
+        "FinSniper AI · Институциональный снайпер вакансий и лидов IB / M&A / Private Equity · MCP, Gemini 3.5 Flash, Supabase и Stripe",
     },
     login: {
       authBadge: "Supabase Auth",
@@ -639,7 +639,7 @@ export const translations: Record<Locale, Dictionary> = {
     radar: {
       title: "ИИ-радар вакансий",
       subtitle:
-        "Актуальные роли IB, M&A, Private Equity и CorpDev через /api/mcp + Gemini 2.5 Flash",
+        "Актуальные роли IB, M&A, Private Equity и CorpDev через /api/mcp + Gemini 3.5 Flash",
       runScan: "Запустить ИИ-скан",
       scanStages: [
         "Запрос к MCP-серверу (/api/mcp)...",
@@ -844,7 +844,7 @@ export const translations: Record<Locale, Dictionary> = {
       ctaTelegram: "Jonli Telegram kanal",
       stats: [
         { label: "MCP protokoli", value: "3 ta jonli vosita", sub: "RSS · ATS · Email" },
-        { label: "AI agentlar zanjiri", value: "Scout → Scorer", sub: "Gemini 2.5 Flash" },
+        { label: "AI agentlar zanjiri", value: "Scout → Scorer", sub: "Gemini 3.5 Flash" },
         { label: "Outreach rejimlari", value: "2 ta rejim", sub: "Nomzod va Xedxanter" },
         { label: "Ogohlantirish chegarasi", value: "8+ / 10 ball", sub: "Darhol Telegramga" },
       ],
@@ -857,7 +857,7 @@ export const translations: Record<Locale, Dictionary> = {
         },
         {
           title: "Scout va Scorer AI agentlari",
-          desc: "Serverdagi Gemini 2.5 Flash agentlari dublikatlarni olib tashlaydi, IB/M&A/PE/VC/CorpFin yo'nalishlariga ajratadi va CV bo'yicha 1–10 ball qo'yadi.",
+          desc: "Serverdagi Gemini 3.5 Flash agentlari dublikatlarni olib tashlaydi, IB/M&A/PE/VC/CorpFin yo'nalishlariga ajratadi va CV bo'yicha 1–10 ball qo'yadi.",
         },
         {
           title: "Shaxsiylashtirilgan Outreach",
@@ -906,7 +906,7 @@ export const translations: Record<Locale, Dictionary> = {
       ],
       proCta: "Pro tarifiga o'tish ($29/oy)",
       footer:
-        "FinSniper AI · Institutsional IB / M&A / Private Equity vakansiya va lid snayperi · MCP, Gemini 2.5 Flash, Supabase va Stripe",
+        "FinSniper AI · Institutsional IB / M&A / Private Equity vakansiya va lid snayperi · MCP, Gemini 3.5 Flash, Supabase va Stripe",
     },
     login: {
       authBadge: "Supabase Auth",
@@ -932,7 +932,7 @@ export const translations: Record<Locale, Dictionary> = {
     radar: {
       title: "AI vakansiyalar radari",
       subtitle:
-        "/api/mcp + Gemini 2.5 Flash orqali jonli IB, M&A, Private Equity va CorpDev imkoniyatlari",
+        "/api/mcp + Gemini 3.5 Flash orqali jonli IB, M&A, Private Equity va CorpDev imkoniyatlari",
       runScan: "AI Radarni ishga tushirish",
       scanStages: [
         "MCP-serverga murojaat (/api/mcp)...",

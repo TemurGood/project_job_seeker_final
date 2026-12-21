@@ -1,4 +1,4 @@
-import { GEMINI_MODEL, extractJsonFromText, getGeminiClient } from "@/lib/gemini";
+import { generateGeminiJson, getGeminiClient } from "@/lib/gemini";
 import type { ScoredJobResult, ScoutedJob, UserMode } from "@/lib/types";
 
 function fallbackScoreJob(
@@ -87,16 +87,7 @@ ${JSON.stringify(
 Return ONLY valid JSON array, no markdown.`;
 
     try {
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
-        contents: prompt,
-        config: {
-          responseMimeType: "application/json",
-          temperature: 0.2,
-        },
-      });
-
-      const parsed = extractJsonFromText<
+      const parsed = await generateGeminiJson<
         Array<{
           index: number;
           match_score: number;
@@ -104,7 +95,10 @@ Return ONLY valid JSON array, no markdown.`;
           strengths: string[];
           gaps: string[];
         }>
-      >(response.text || "[]");
+      >({
+        prompt,
+        temperature: 0.2,
+      });
 
       const byIndex = new Map(parsed.map((item) => [item.index, item]));
 

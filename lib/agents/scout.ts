@@ -1,5 +1,5 @@
 import { isExplicitlyNonEu } from "@/lib/constants";
-import { GEMINI_MODEL, extractJsonFromText, getGeminiClient } from "@/lib/gemini";
+import { generateGeminiJson, getGeminiClient } from "@/lib/gemini";
 import { callMcpTool } from "@/lib/mcp-client";
 import type {
   JobCategory,
@@ -137,16 +137,7 @@ ${JSON.stringify(
 Return ONLY a valid JSON array.`;
 
     try {
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
-        contents: prompt,
-        config: {
-          responseMimeType: "application/json",
-          temperature: 0.1,
-        },
-      });
-
-      const parsed = extractJsonFromText<
+      const parsed = await generateGeminiJson<
         Array<{
           index: number;
           company?: string;
@@ -156,7 +147,10 @@ Return ONLY a valid JSON array.`;
           location?: string;
           summary?: string;
         }>
-      >(response.text || "[]");
+      >({
+        prompt,
+        temperature: 0.1,
+      });
 
       const byIndex = new Map(parsed.map((item) => [item.index, item]));
 
