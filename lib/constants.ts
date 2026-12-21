@@ -77,15 +77,15 @@ Your job alert for Investment Banking / M&A / Private Equity
 
 1. Investment Banking Associate — Technology M&A
 Lazard · New York, NY (On-site)
-View job: https://www.linkedin.com/jobs/view/3984120451/
+View job: https://www.linkedin.com/jobs/search/?keywords=Investment+Banking+Associate+M%26A&location=New+York
 
 2. Private Equity Senior Associate — Growth Buyout
 Vista Equity Partners · Austin, TX / New York, NY (Hybrid)
-View job: https://www.linkedin.com/jobs/view/3984120892/
+View job: https://www.linkedin.com/jobs/search/?keywords=Private+Equity+Senior+Associate&location=United+States
 
 3. Corporate Development & M&A Manager
 Stripe · San Francisco, CA / Remote
-View job: https://www.linkedin.com/jobs/view/3984121304/
+View job: https://www.linkedin.com/jobs/search/?keywords=Corporate+Development+M%26A+Manager&location=United+States
 
 Manage your job alerts on LinkedIn.`;
 

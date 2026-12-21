@@ -163,10 +163,17 @@ begin
       ),
       (
         new.id,
+        'Robinhood — Capital Markets & CorpFin (Greenhouse)',
+        'ats_greenhouse',
+        'robinhood',
+        true
+      ),
+      (
+        new.id,
         'Wealthfront — Finance & Investment (Lever)',
         'ats_lever',
         'wealthfront',
-        true
+        false
       ),
       (
         new.id,
@@ -180,13 +187,6 @@ begin
         'Coinbase — Finance & Strategy (Greenhouse)',
         'ats_greenhouse',
         'coinbase',
-        false
-      ),
-      (
-        new.id,
-        'Robinhood — Finance & Markets (Greenhouse)',
-        'ats_greenhouse',
-        'robinhood',
         false
       ),
       (

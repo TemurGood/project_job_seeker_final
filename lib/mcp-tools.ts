@@ -163,16 +163,22 @@ export async function runFetchAtsJobs(args: {
           const data = (await res.json()) as { jobs?: GreenhouseJob[] };
           const list = data.jobs || [];
 
-          let matchedCount = 0;
-          for (const item of list) {
-            if (matchedCount >= 12) break;
+          // Prefer pure Finance / IB / M&A / CorpDev / Treasury / Capital Markets roles over sales AEs
+          const matched = list
+            .filter((item) => {
+              const deptText = (item.departments || [])
+                .map((d) => d.name || "")
+                .join(" ");
+              const searchable = `${item.title} ${deptText}`;
+              if (/\baccount executive\b/i.test(item.title)) return false;
+              return matchesKeywords(searchable, keywords);
+            })
+            .slice(0, 12);
+
+          for (const item of matched) {
             const deptText = (item.departments || [])
               .map((d) => d.name || "")
               .join(" ");
-            const searchable = `${item.title} ${deptText}`;
-            if (!matchesKeywords(searchable, keywords)) continue;
-
-            matchedCount++;
             jobs.push({
               external_url: item.absolute_url,
               title: item.title,
