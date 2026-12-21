@@ -131,6 +131,11 @@ export interface Dictionary {
     coldDmLabel: string;
     bdDmLabel: string;
     charsLabel: string;
+    clearRadar: string;
+    clearingRadar: string;
+    clearConfirm: string;
+    clearedSuccess: string;
+    deleteJob: string;
     statuses: Record<string, string>;
   };
   profile: {
@@ -388,6 +393,11 @@ export const translations: Record<Locale, Dictionary> = {
       coldDmLabel: "Recruiter / VP LinkedIn Cold DM",
       bdDmLabel: "Hiring Manager LinkedIn BD DM",
       charsLabel: "chars",
+      clearRadar: "Clear Radar",
+      clearingRadar: "Clearing...",
+      clearConfirm: "Delete all saved jobs from your Radar? This cannot be undone.",
+      clearedSuccess: "All old jobs cleared. Click Run AI Radar Scan to fetch fresh roles.",
+      deleteJob: "Delete job",
       statuses: {
         new: "New",
         applied: "Applied",
@@ -673,6 +683,11 @@ export const translations: Record<Locale, Dictionary> = {
       coldDmLabel: "LinkedIn Cold DM рекрутеру / VP",
       bdDmLabel: "LinkedIn BD-сообщение Hiring Manager",
       charsLabel: "знаков",
+      clearRadar: "Очистить радар",
+      clearingRadar: "Очистка...",
+      clearConfirm: "Удалить все найденные вакансии из радара? Это действие нельзя отменить.",
+      clearedSuccess: "Старые вакансии удалены. Нажмите «Запустить ИИ-скан» для свежего поиска.",
+      deleteJob: "Удалить вакансию",
       statuses: {
         new: "Новая",
         applied: "Отклик",
@@ -958,6 +973,11 @@ export const translations: Record<Locale, Dictionary> = {
       coldDmLabel: "Rekruter / VP uchun LinkedIn Cold DM",
       bdDmLabel: "Hiring Manager uchun LinkedIn BD DM",
       charsLabel: "belgi",
+      clearRadar: "Radarni tozalash",
+      clearingRadar: "Tozalanmoqda...",
+      clearConfirm: "Radardagi barcha eski vakansiyalarni o'chirasizmi? Bu amalni ortga qaytarib bo'lmaydi.",
+      clearedSuccess: "Eski vakansiyalar o'chirildi. Yangi qidiruv uchun «AI Radarni ishga tushirish» tugmasini bosing.",
+      deleteJob: "Vakansiyani o'chirish",
       statuses: {
         new: "Yangi",
         applied: "Yuborildi",

@@ -17,6 +17,7 @@ import {
   Search,
   Send,
   Sparkles,
+  Trash2,
   X,
   Zap,
 } from "lucide-react";
@@ -64,6 +65,7 @@ export default function RadarClient({
 
   // Scan state
   const [scanning, setScanning] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const [scanStageIdx, setScanStageIdx] = useState(0);
   const [scanBanner, setScanBanner] = useState<{
     type: "success" | "error";
@@ -170,6 +172,43 @@ export default function RadarClient({
     });
   }
 
+  async function handleClearRadar() {
+    if (jobs.length === 0) return;
+    if (!window.confirm(t.radar.clearConfirm)) return;
+
+    setClearing(true);
+    setScanBanner(null);
+    try {
+      const res = await fetch("/api/jobs/clear", { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to clear radar");
+
+      setJobs([]);
+      setSelectedJob(null);
+      setScanBanner({ type: "success", text: t.radar.clearedSuccess });
+      router.refresh();
+    } catch (err) {
+      setScanBanner({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to clear radar",
+      });
+    } finally {
+      setClearing(false);
+    }
+  }
+
+  async function handleDeleteJob(jobId: string) {
+    setJobs((prev) => prev.filter((j) => j.id !== jobId));
+    if (selectedJob?.id === jobId) {
+      setSelectedJob(null);
+    }
+
+    const res = await fetch(`/api/jobs/${jobId}`, { method: "DELETE" });
+    if (!res.ok) {
+      router.refresh();
+    }
+  }
+
   async function handleGenerateOutreach(job: Job) {
     setGeneratingOutreach(true);
     setOutreachError(null);
@@ -272,6 +311,28 @@ export default function RadarClient({
             {t.common.telegramChannel}
             <ExternalLink className="h-3 w-3" />
           </a>
+
+          {/* Clear Old Radar Jobs Button */}
+          {jobs.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClearRadar}
+              disabled={clearing || scanning}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-60"
+            >
+              {clearing ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  {t.radar.clearingRadar}
+                </>
+              ) : (
+                <>
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {t.radar.clearRadar}
+                </>
+              )}
+            </button>
+          )}
 
           {/* Run AI Radar Scan Button */}
           <button
@@ -540,19 +601,29 @@ export default function RadarClient({
                   ))}
                 </select>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedJob(job);
-                    setOutreachError(null);
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300"
-                >
-                  {job.cover_letter
-                    ? t.radar.viewOutreach
-                    : t.radar.analyzeOutreach}{" "}
-                  →
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteJob(job.id)}
+                    title={t.radar.deleteJob}
+                    className="rounded-md p-1.5 text-slate-500 transition hover:bg-slate-800 hover:text-rose-400"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedJob(job);
+                      setOutreachError(null);
+                    }}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300"
+                  >
+                    {job.cover_letter
+                      ? t.radar.viewOutreach
+                      : t.radar.analyzeOutreach}{" "}
+                    →
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -626,6 +697,15 @@ export default function RadarClient({
                   </option>
                 ))}
               </select>
+
+              <button
+                type="button"
+                onClick={() => handleDeleteJob(selectedJob.id)}
+                className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/20"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {t.radar.deleteJob}
+              </button>
             </div>
 
             {/* AI Fit Analysis */}
