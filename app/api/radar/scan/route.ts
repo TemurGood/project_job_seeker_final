@@ -55,6 +55,13 @@ export async function POST(request: Request) {
     }
 
     const activeSources = (sourcesData || []) as Source[];
+    const hasGmailSource = activeSources.some(
+      (s) => s.type === "linkedin_email"
+    );
+    const scanableSources = activeSources.filter(
+      (s) => s.type !== "linkedin_email"
+    );
+
     if (activeSources.length === 0) {
       return NextResponse.json(
         {
@@ -65,12 +72,32 @@ export async function POST(request: Request) {
       );
     }
 
-    // Enforce server-side plan cap on active sources scanned
+    // Optional live Gmail Apps Script Web App trigger (if GMAIL_BRIDGE_URL is configured)
+    let gmailSynced = false;
+    const gmailBridgeUrl = process.env.GMAIL_BRIDGE_URL?.trim();
+    if (gmailBridgeUrl && gmailBridgeUrl.startsWith("https://")) {
+      try {
+        const bridgeRes = await fetch(gmailBridgeUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-webhook-secret": process.env.EMAIL_WEBHOOK_SECRET?.trim() || "",
+          },
+          body: JSON.stringify({ userEmail: profile.email }),
+          signal: AbortSignal.timeout(15000),
+        });
+        if (bridgeRes.ok) gmailSynced = true;
+      } catch {
+        // Non-fatal: continue scanning RSS & ATS sources
+      }
+    }
+
+    // Enforce server-side plan cap on active RSS/ATS sources scanned
     const maxSources =
       profile.plan === "pro"
-        ? activeSources.length
+        ? scanableSources.length
         : PLAN_LIMITS.free.maxActiveSources;
-    const sourcesToScan = activeSources.slice(0, maxSources);
+    const sourcesToScan = scanableSources.slice(0, maxSources);
 
     const { data: existingJobs } = await supabase
       .from("jobs")
@@ -163,14 +190,22 @@ export async function POST(request: Request) {
       }
     }
 
+    const { count: gmailJobsCount } = await supabase
+      .from("jobs")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .ilike("external_url", "%linkedin.com%");
+
     return NextResponse.json({
       success: true,
-      sourcesScanned: sourcesToScan.length,
+      sourcesScanned: sourcesToScan.length + (hasGmailSource ? 1 : 0),
       rawCount,
       newJobsAnalyzed: scoredJobs.length,
       insertedCount,
       highMatchCount,
       telegramSentCount,
+      gmailJobsCount: gmailJobsCount || 0,
+      gmailSynced,
       mcpErrors,
       geminiConfigured: Boolean(
         process.env.GEMINI_API_KEY &&

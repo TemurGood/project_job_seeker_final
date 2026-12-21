@@ -122,6 +122,35 @@ export async function POST(request: Request) {
     const targetUserId = profile.id;
     const origin = new URL(request.url).origin;
 
+    // Ensure a dedicated 'linkedin_email' source exists so Gmail/LinkedIn jobs are clearly linked & visible
+    let gmailSourceId: string | null = null;
+    const { data: existingEmailSource } = await db
+      .from("sources")
+      .select("id")
+      .eq("user_id", targetUserId)
+      .eq("type", "linkedin_email")
+      .limit(1)
+      .maybeSingle();
+
+    if (existingEmailSource?.id) {
+      gmailSourceId = String(existingEmailSource.id);
+    } else {
+      const { data: createdSource } = await db
+        .from("sources")
+        .insert({
+          user_id: targetUserId,
+          name: "Gmail — LinkedIn Job Alerts",
+          type: "linkedin_email",
+          url_or_slug: "gmail:linkedin-alerts",
+          is_active: true,
+        })
+        .select("id")
+        .maybeSingle();
+      if (createdSource?.id) {
+        gmailSourceId = String(createdSource.id);
+      }
+    }
+
     // 1. Invoke MCP tool parse_linkedin_email_alert via MCP Client
     const mcpResult = await callMcpTool<{ jobs: RawFeedJob[]; count: number }>(
       "parse_linkedin_email_alert",
@@ -188,6 +217,7 @@ export async function POST(request: Request) {
         .upsert(
           {
             user_id: targetUserId,
+            source_id: gmailSourceId,
             external_url: job.external_url,
             title: job.title,
             company: job.company,

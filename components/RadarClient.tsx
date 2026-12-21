@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -14,6 +14,7 @@ import {
   EyeOff,
   Globe,
   Loader2,
+  Mail,
   MapPin,
   Radar,
   Search,
@@ -34,7 +35,11 @@ import {
   matchesExcludeKeywords,
   matchesLocationTag,
 } from "@/lib/agencies";
-import { isExplicitlyNonEu, TELEGRAM_CHANNEL_URL } from "@/lib/constants";
+import {
+  isExplicitlyNonEu,
+  SAMPLE_LINKEDIN_ALERT_EMAIL,
+  TELEGRAM_CHANNEL_URL,
+} from "@/lib/constants";
 import type {
   Job,
   JobStatus,
@@ -69,9 +74,11 @@ function countWords(text: string): number {
 export default function RadarClient({
   initialProfile,
   initialJobs,
+  gmailSourceIds = [],
 }: {
   initialProfile: Profile;
   initialJobs: Job[];
+  gmailSourceIds?: string[];
 }) {
   const { t } = useLanguage();
   const router = useRouter();
@@ -100,6 +107,9 @@ export default function RadarClient({
 
   // Active radar filter controls
   const [region, setRegion] = useState<"eu" | "global">("eu");
+  const [sourceOrigin, setSourceOrigin] = useState<"all" | "gmail" | "ats_rss">(
+    "all"
+  );
   const [hideAgencies, setHideAgencies] = useState<boolean>(
     initialProfile.mode === "recruiter"
   );
@@ -110,6 +120,15 @@ export default function RadarClient({
   const [minScore, setMinScore] = useState<number>(0);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [search, setSearch] = useState<string>("");
+
+  // Inline LinkedIn Email Test Modal state
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [emailSubject, setEmailSubject] = useState(
+    'New jobs for "Investment Banking / M&A (Europe)"'
+  );
+  const [emailBody, setEmailBody] = useState("");
+  const [testingEmail, setTestingEmail] = useState(false);
+  const [emailResult, setEmailResult] = useState<string | null>(null);
 
   // Scan / Clear state
   const [scanning, setScanning] = useState(false);
@@ -125,6 +144,19 @@ export default function RadarClient({
   const [generatingOutreach, setGeneratingOutreach] = useState(false);
   const [outreachError, setOutreachError] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+
+  const gmailSourceIdSet = useMemo(
+    () => new Set(gmailSourceIds),
+    [gmailSourceIds]
+  );
+
+  const isGmailJob = useCallback(
+    (job: Job): boolean => {
+      if (job.source_id && gmailSourceIdSet.has(job.source_id)) return true;
+      return job.external_url.toLowerCase().includes("linkedin.com");
+    },
+    [gmailSourceIdSet]
+  );
 
   // Compute effective is_agency combining DB flag + live directory/custom_agencies detection
   const effectiveAgencyMap = useMemo(() => {
@@ -162,6 +194,10 @@ export default function RadarClient({
       if (region === "eu" && isExplicitlyNonEu(`${job.location} ${job.title}`)) {
         return false;
       }
+
+      const fromGmail = isGmailJob(job);
+      if (sourceOrigin === "gmail" && !fromGmail) return false;
+      if (sourceOrigin === "ats_rss" && fromGmail) return false;
 
       const isAgency = effectiveAgencyMap.get(job.id) ?? Boolean(job.is_agency);
       if (hideAgencies && isAgency) return false;
@@ -205,6 +241,8 @@ export default function RadarClient({
   }, [
     jobs,
     region,
+    sourceOrigin,
+    isGmailJob,
     hideAgencies,
     effectiveAgencyMap,
     selectedLocation,
@@ -256,7 +294,7 @@ export default function RadarClient({
 
       setScanBanner({
         type: "success",
-        text: `MCP (${data.sourcesScanned}): ${data.rawCount} → ${data.insertedCount} new (${data.highMatchCount} score 8+, ${data.telegramSentCount} Telegram)`,
+        text: `MCP (${data.sourcesScanned}): ${data.rawCount} → ${data.insertedCount} new (${data.highMatchCount} score 8+, ${data.telegramSentCount} Telegram · ${data.gmailJobsCount || 0} Gmail/LinkedIn)`,
       });
 
       router.refresh();
@@ -419,6 +457,46 @@ export default function RadarClient({
     }
   }
 
+  async function handleTestLinkedInEmail(e: React.FormEvent) {
+    e.preventDefault();
+    if (!emailBody.trim()) return;
+    setTestingEmail(true);
+    setEmailResult(null);
+
+    try {
+      const res = await fetch("/api/webhooks/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subject: emailSubject,
+          rawEmailText: emailBody,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Email parse failed");
+
+      setEmailResult(
+        `MCP parse_linkedin_email_alert: ${data.parsedCount} → ${data.insertedCount} new (${data.agencyCount || 0} agency, ${data.telegramSentCount || 0} Telegram)`
+      );
+
+      // Immediately refresh radar jobs so newly imported Gmail/LinkedIn roles appear live
+      const refreshRes = await fetch("/api/jobs/list");
+      if (refreshRes.ok) {
+        const listData = await refreshRes.json();
+        if (Array.isArray(listData.jobs)) {
+          setJobs(listData.jobs);
+        }
+      }
+      router.refresh();
+    } catch (err) {
+      setEmailResult(
+        `Error: ${err instanceof Error ? err.message : "Failed to parse email"}`
+      );
+    } finally {
+      setTestingEmail(false);
+    }
+  }
+
   function copyText(label: string, text: string) {
     navigator.clipboard.writeText(text);
     setCopiedField(label);
@@ -504,6 +582,19 @@ export default function RadarClient({
               {t.common.headhunter}
             </button>
           </div>
+
+          {/* Quick Test LinkedIn Email Button */}
+          <button
+            type="button"
+            onClick={() => {
+              setEmailModalOpen(true);
+              setEmailResult(null);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-900 transition hover:border-zinc-500 dark:border-zinc-400/25 dark:bg-zinc-300/5 dark:text-zinc-200 dark:hover:bg-zinc-300/10"
+          >
+            <Mail className="h-3.5 w-3.5" />
+            {t.radar.testEmailShort}
+          </button>
 
           {/* Telegram Alerts Channel Button */}
           <a
@@ -696,6 +787,32 @@ export default function RadarClient({
 
         {/* Row 2: Hide Agencies Toggle + Custom Locations + Custom Keywords + "+ Filter" Button */}
         <div className="flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800/80">
+          {/* Source Origin Filter (All / Gmail · LinkedIn / ATS & RSS) */}
+          <div className="inline-flex rounded-lg border border-zinc-300 bg-zinc-50 p-0.5 text-xs dark:border-zinc-800 dark:bg-zinc-950">
+            {(
+              [
+                { id: "all", label: t.radar.sourceAll },
+                { id: "gmail", label: t.radar.sourceGmail },
+                { id: "ats_rss", label: t.radar.sourceAtsRss },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setSourceOrigin(opt.id)}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                  sourceOrigin === opt.id
+                    ? "bg-zinc-900 text-zinc-100 dark:bg-zinc-300 dark:text-zinc-950"
+                    : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <span className="hidden h-4 w-px bg-zinc-200 dark:bg-zinc-800 sm:inline-block" />
+
           {/* Hide Agencies / Direct Only Toggle */}
           <button
             type="button"
@@ -856,6 +973,12 @@ export default function RadarClient({
                           {t.radar.directBadge}
                         </span>
                       )}
+                      {isGmailJob(job) && (
+                        <span className="inline-flex items-center gap-1 rounded border border-sky-500/40 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-sky-700 dark:text-sky-300">
+                          <Mail className="h-2.5 w-2.5" />
+                          {t.radar.gmailBadge}
+                        </span>
+                      )}
                       {job.telegram_sent && (
                         <span className="inline-flex items-center gap-1 rounded border border-zinc-300 bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-800 dark:border-zinc-400/25 dark:bg-zinc-300/10 dark:text-zinc-200">
                           <Send className="h-2.5 w-2.5" />
@@ -991,6 +1114,12 @@ export default function RadarClient({
                       <span className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                         <ShieldCheck className="h-3 w-3" />
                         {t.radar.directBadge}
+                      </span>
+                    )}
+                    {isGmailJob(selectedJob) && (
+                      <span className="inline-flex items-center gap-1 rounded border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-sky-700 dark:text-sky-300">
+                        <Mail className="h-3 w-3" />
+                        {t.radar.gmailBadge}
                       </span>
                     )}
                   </div>
@@ -1239,6 +1368,96 @@ export default function RadarClient({
           </div>
         );
       })()}
+
+      {/* Inline Paste & Test LinkedIn Alert Email Modal */}
+      {emailModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
+          onClick={() => setEmailModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-[#0f0f12]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="text-base font-bold text-zinc-950 dark:text-zinc-100">
+                  {t.sources.modalTitle}
+                </h3>
+                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                  {t.sources.modalDesc}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEmailModalOpen(false)}
+                className="rounded-lg p-1 text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleTestLinkedInEmail} className="mt-4 space-y-3">
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setEmailBody(SAMPLE_LINKEDIN_ALERT_EMAIL)}
+                  className="rounded-md border border-zinc-300 bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-900 hover:bg-zinc-200 dark:border-zinc-400/25 dark:bg-zinc-300/10 dark:text-zinc-200 dark:hover:bg-zinc-300/15"
+                >
+                  {t.sources.loadSampleEmail}
+                </button>
+              </div>
+
+              <input
+                type="text"
+                value={emailSubject}
+                onChange={(e) => setEmailSubject(e.target.value)}
+                placeholder={t.sources.subjectPlaceholder}
+                className="w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs text-zinc-950 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+              />
+
+              <textarea
+                rows={10}
+                required
+                value={emailBody}
+                onChange={(e) => setEmailBody(e.target.value)}
+                placeholder={t.sources.bodyPlaceholder}
+                className="w-full rounded-lg border border-zinc-300 bg-zinc-50 p-3 font-mono text-xs text-zinc-900 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-zinc-400"
+              />
+
+              {emailResult && (
+                <div className="rounded-lg border border-zinc-300 bg-zinc-100 p-3 text-xs text-zinc-900 dark:border-zinc-400/25 dark:bg-zinc-300/10 dark:text-zinc-100">
+                  {emailResult}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEmailModalOpen(false)}
+                  className="rounded-lg border border-zinc-300 px-4 py-2 text-xs text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                >
+                  {t.common.close}
+                </button>
+                <button
+                  type="submit"
+                  disabled={testingEmail}
+                  className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-300 dark:text-zinc-950 dark:hover:bg-zinc-200"
+                >
+                  {testingEmail ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      {t.sources.parsingBtn}
+                    </>
+                  ) : (
+                    t.sources.parseBtn
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Custom Filters Manager Drawer */}
       <CustomFiltersModal

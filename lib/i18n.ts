@@ -167,6 +167,11 @@ export interface Dictionary {
     secKeywordsPlaceholder: string;
     emptyTagList: string;
     saveFiltersBtn: string;
+    sourceAll: string;
+    sourceGmail: string;
+    sourceAtsRss: string;
+    gmailBadge: string;
+    testEmailShort: string;
     statuses: Record<string, string>;
   };
   profile: {
@@ -466,6 +471,11 @@ export const translations: Record<Locale, Dictionary> = {
       secKeywordsPlaceholder: "e.g., TMT, Infrastructure, LBO, Coverage",
       emptyTagList: "No tags added yet.",
       saveFiltersBtn: "Save & Apply Filters",
+      sourceAll: "All Sources",
+      sourceGmail: "Gmail · LinkedIn",
+      sourceAtsRss: "ATS & RSS",
+      gmailBadge: "Gmail · LinkedIn",
+      testEmailShort: "Test LinkedIn Email",
       statuses: {
         new: "New",
         applied: "Applied",
@@ -793,6 +803,11 @@ export const translations: Record<Locale, Dictionary> = {
       secKeywordsPlaceholder: "Напр., TMT, Infrastructure, LBO, Coverage",
       emptyTagList: "Пока не добавлено ни одного тега.",
       saveFiltersBtn: "Сохранить и применить",
+      sourceAll: "Все источники",
+      sourceGmail: "Gmail · LinkedIn",
+      sourceAtsRss: "ATS и RSS",
+      gmailBadge: "Gmail · LinkedIn",
+      testEmailShort: "Тест письма LinkedIn",
       statuses: {
         new: "Новая",
         applied: "Отклик",
@@ -1120,6 +1135,11 @@ export const translations: Record<Locale, Dictionary> = {
       secKeywordsPlaceholder: "Masalan, TMT, Infrastructure, LBO, Coverage",
       emptyTagList: "Hozircha teglar qo'shilmagan.",
       saveFiltersBtn: "Saqlash va qo'llash",
+      sourceAll: "Barcha manbalar",
+      sourceGmail: "Gmail · LinkedIn",
+      sourceAtsRss: "ATS va RSS",
+      gmailBadge: "Gmail · LinkedIn",
+      testEmailShort: "LinkedIn xatini sinash",
       statuses: {
         new: "Yangi",
         applied: "Yuborildi",

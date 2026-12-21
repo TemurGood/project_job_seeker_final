@@ -10,15 +10,21 @@ export default async function DashboardPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [{ data: profileData }, { data: jobsData }] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", user!.id).single(),
-    supabase
-      .from("jobs")
-      .select("*")
-      .eq("user_id", user!.id)
-      .order("match_score", { ascending: false })
-      .order("created_at", { ascending: false }),
-  ]);
+  const [{ data: profileData }, { data: jobsData }, { data: emailSources }] =
+    await Promise.all([
+      supabase.from("profiles").select("*").eq("id", user!.id).single(),
+      supabase
+        .from("jobs")
+        .select("*")
+        .eq("user_id", user!.id)
+        .order("match_score", { ascending: false })
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("sources")
+        .select("id")
+        .eq("user_id", user!.id)
+        .eq("type", "linkedin_email"),
+    ]);
 
   const profile: Profile = (profileData as Profile) || {
     id: user!.id,
@@ -39,5 +45,13 @@ export default async function DashboardPage() {
     gaps: Array.isArray(j.gaps) ? j.gaps : [],
   }));
 
-  return <RadarClient initialProfile={profile} initialJobs={jobs} />;
+  const gmailSourceIds = (emailSources || []).map((s) => String(s.id));
+
+  return (
+    <RadarClient
+      initialProfile={profile}
+      initialJobs={jobs}
+      gmailSourceIds={gmailSourceIds}
+    />
+  );
 }
