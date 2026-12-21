@@ -149,51 +149,51 @@ begin
     values
       (
         new.id,
-        'Google News — IB / M&A / PE Hiring',
+        'Google News — EU IB / M&A / PE Hiring',
         'rss',
-        'https://news.google.com/rss/search?q=("Investment+Banking"+OR+"M%26A"+OR+"Private+Equity")+hiring+OR+analyst+OR+associate&hl=en-US&gl=US&ceid=US:en',
+        'https://news.google.com/rss/search?q=("Investment+Banking"+OR+"M%26A"+OR+"Private+Equity")+("London"+OR+"Frankfurt"+OR+"Paris"+OR+"Amsterdam"+OR+"Dublin"+OR+"Zurich"+OR+"Europe")+(hiring+OR+analyst+OR+associate)&hl=en-GB&gl=GB&ceid=GB:en',
         true
       ),
       (
         new.id,
-        'Stripe — Finance & CorpDev (Greenhouse)',
+        'Stripe — Finance & CorpDev EU (Greenhouse)',
         'ats_greenhouse',
         'stripe',
         true
       ),
       (
         new.id,
-        'Robinhood — Capital Markets & CorpFin (Greenhouse)',
+        'Adyen — Finance & Risk EU (Greenhouse)',
         'ats_greenhouse',
-        'robinhood',
+        'adyen',
         true
       ),
       (
         new.id,
-        'Wealthfront — Finance & Investment (Lever)',
-        'ats_lever',
-        'wealthfront',
+        'Monzo — Investments & Finance UK/IE (Greenhouse)',
+        'ats_greenhouse',
+        'monzo',
         false
       ),
       (
         new.id,
-        'Reddit r/FinancialCareers Feed',
-        'rss',
-        'https://old.reddit.com/r/FinancialCareers/new/.rss',
+        'N26 — Finance & Audit EU (Greenhouse)',
+        'ats_greenhouse',
+        'n26',
         false
       ),
       (
         new.id,
-        'Coinbase — Finance & Strategy (Greenhouse)',
+        'Robinhood — Capital Markets EU (Greenhouse)',
+        'ats_greenhouse',
+        'robinhood',
+        false
+      ),
+      (
+        new.id,
+        'Coinbase — Finance & Risk EU (Greenhouse)',
         'ats_greenhouse',
         'coinbase',
-        false
-      ),
-      (
-        new.id,
-        'Brex — Finance & Strategy (Greenhouse)',
-        'ats_greenhouse',
-        'brex',
         false
       );
   end if;

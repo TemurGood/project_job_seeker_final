@@ -41,10 +41,14 @@ function createFinSniperMcpServer(): McpServer {
           .max(30)
           .optional()
           .describe("Maximum number of items to return per feed (default 12)"),
+        region: z
+          .enum(["eu", "global"])
+          .optional()
+          .describe("Target region filter: 'eu' (Europe/UK only) or 'global'"),
       },
     },
-    async ({ urls, limitPerFeed }) => {
-      const result = await runFetchRssJobs({ urls, limitPerFeed });
+    async ({ urls, limitPerFeed, region }) => {
+      const result = await runFetchRssJobs({ urls, limitPerFeed, region });
       return {
         content: [
           {
@@ -76,10 +80,14 @@ function createFinSniperMcpServer(): McpServer {
           .array(z.string())
           .optional()
           .describe("Optional finance/IB/M&A keywords to filter roles"),
+        region: z
+          .enum(["eu", "global"])
+          .optional()
+          .describe("Target region filter: 'eu' (Europe/UK only) or 'global'"),
       },
     },
-    async ({ boards, keywords }) => {
-      const result = await runFetchAtsJobs({ boards, keywords });
+    async ({ boards, keywords, region }) => {
+      const result = await runFetchAtsJobs({ boards, keywords, region });
       return {
         content: [
           {

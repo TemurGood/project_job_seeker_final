@@ -1,3 +1,4 @@
+import { isExplicitlyNonEu } from "@/lib/constants";
 import { GEMINI_MODEL, extractJsonFromText, getGeminiClient } from "@/lib/gemini";
 import { callMcpTool } from "@/lib/mcp-client";
 import type {
@@ -201,12 +202,13 @@ export async function runScoutAgent(params: {
   existingUrls: Set<string>;
   baseUrl?: string;
   maxJobs?: number;
+  region?: "eu" | "global";
 }): Promise<{
   scoutedJobs: ScoutedJob[];
   rawCount: number;
   mcpErrors: string[];
 }> {
-  const { sources, existingUrls, baseUrl, maxJobs = 18 } = params;
+  const { sources, existingUrls, baseUrl, maxJobs = 18, region = "eu" } = params;
   const activeSources = sources.filter((s) => s.is_active);
 
   const rssSources = activeSources.filter((s) => s.type === "rss");
@@ -229,6 +231,7 @@ export async function runScoutAgent(params: {
         {
           urls: rssSources.map((s) => s.url_or_slug),
           limitPerFeed: 8,
+          region,
         },
         baseUrl
       )
@@ -263,6 +266,7 @@ export async function runScoutAgent(params: {
             provider: s.type === "ats_lever" ? "lever" : "greenhouse",
             slug: s.url_or_slug,
           })),
+          region,
         },
         baseUrl
       )
@@ -291,7 +295,13 @@ export async function runScoutAgent(params: {
   await Promise.all(calls);
 
   const uniqueJobs = deduplicateRawJobs(rawJobs, existingUrls).slice(0, maxJobs);
-  const scoutedJobs = await classifyJobsWithScoutAgent(uniqueJobs);
+  const classified = await classifyJobsWithScoutAgent(uniqueJobs);
+  const scoutedJobs =
+    region === "eu"
+      ? classified.filter(
+          (j) => !isExplicitlyNonEu(`${j.location} ${j.title}`)
+        )
+      : classified;
 
   return {
     scoutedJobs,

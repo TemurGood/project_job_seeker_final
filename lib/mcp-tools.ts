@@ -1,5 +1,10 @@
 import Parser from "rss-parser";
-import { FINANCE_KEYWORDS } from "@/lib/constants";
+import {
+  EU_GOOGLE_NEWS_RSS_URL,
+  FINANCE_KEYWORDS,
+  isEuLocation,
+  isExplicitlyNonEu,
+} from "@/lib/constants";
 import type { RawFeedJob } from "@/lib/types";
 
 const rssParser = new Parser({
@@ -33,15 +38,27 @@ function matchesKeywords(text: string, keywords: string[]): boolean {
 export async function runFetchRssJobs(args: {
   urls: string[];
   limitPerFeed?: number;
+  region?: "eu" | "global";
 }): Promise<{ jobs: RawFeedJob[]; errors: Array<{ url: string; error: string }> }> {
   const limit = Math.min(Math.max(args.limitPerFeed ?? 12, 1), 30);
+  const region = args.region ?? "eu";
   const jobs: RawFeedJob[] = [];
   const errors: Array<{ url: string; error: string }> = [];
 
   await Promise.all(
-    args.urls.map(async (url) => {
-      const cleanUrl = url.trim();
+    args.urls.map(async (rawUrl) => {
+      let cleanUrl = rawUrl.trim();
       if (!cleanUrl) return;
+
+      // When EU-only mode is active and the feed is the default US Google News RSS, query European financial hubs instead
+      if (
+        region === "eu" &&
+        cleanUrl.includes("news.google.com/rss/search") &&
+        cleanUrl.includes("gl=US")
+      ) {
+        cleanUrl = EU_GOOGLE_NEWS_RSS_URL;
+      }
+
       try {
         const res = await fetch(cleanUrl, {
           headers: {
@@ -62,7 +79,9 @@ export async function runFetchRssJobs(args: {
         const feed = await rssParser.parseString(xml);
         const feedTitle = feed.title || cleanUrl;
 
-        for (const item of (feed.items || []).slice(0, limit)) {
+        let kept = 0;
+        for (const item of feed.items || []) {
+          if (kept >= limit) break;
           const link = (item.link || item.guid || "").trim();
           const title = (item.title || "").trim();
           if (!link || !title) continue;
@@ -70,6 +89,11 @@ export async function runFetchRssJobs(args: {
           const desc = stripHtml(
             item.contentSnippet || item.content || item.summary || ""
           ).slice(0, 1500);
+
+          if (region === "eu") {
+            const combined = `${title} ${desc}`;
+            if (isExplicitlyNonEu(combined)) continue;
+          }
 
           // Try to infer company from "Title - Company" or "Title at Company"
           let company = feedTitle.replace(/\s*-\s*Google News.*/i, "").trim();
@@ -81,11 +105,12 @@ export async function runFetchRssJobs(args: {
             company = dashMatch[1].trim();
           }
 
+          kept++;
           jobs.push({
             external_url: link,
             title: title.slice(0, 220),
             company: company.slice(0, 100) || "Finance Employer",
-            location: "Global / Remote",
+            location: region === "eu" ? "Europe / EU" : "Global / Remote",
             description: desc || title,
             published_at: item.isoDate || item.pubDate || undefined,
             source_name: feedTitle,
@@ -131,9 +156,11 @@ interface LeverPosting {
 export async function runFetchAtsJobs(args: {
   boards: Array<{ provider: "greenhouse" | "lever"; slug: string }>;
   keywords?: string[];
+  region?: "eu" | "global";
 }): Promise<{ jobs: RawFeedJob[]; errors: Array<{ board: string; error: string }> }> {
   const keywords =
     args.keywords && args.keywords.length > 0 ? args.keywords : FINANCE_KEYWORDS;
+  const region = args.region ?? "eu";
   const jobs: RawFeedJob[] = [];
   const errors: Array<{ board: string; error: string }> = [];
 
@@ -169,9 +196,14 @@ export async function runFetchAtsJobs(args: {
               const deptText = (item.departments || [])
                 .map((d) => d.name || "")
                 .join(" ");
+              const loc = item.location?.name || "";
               const searchable = `${item.title} ${deptText}`;
               if (/\baccount executive\b/i.test(item.title)) return false;
-              return matchesKeywords(searchable, keywords);
+              if (!matchesKeywords(searchable, keywords)) return false;
+              if (region === "eu") {
+                return isEuLocation(loc);
+              }
+              return true;
             })
             .slice(0, 12);
 
@@ -217,8 +249,11 @@ export async function runFetchAtsJobs(args: {
             ]
               .filter(Boolean)
               .join(" ");
+            const loc = item.categories?.location || "";
             const searchable = `${item.text} ${catText}`;
+            if (/\baccount executive\b/i.test(item.text)) continue;
             if (!matchesKeywords(searchable, keywords)) continue;
+            if (region === "eu" && !isEuLocation(loc)) continue;
 
             matchedCount++;
             jobs.push({

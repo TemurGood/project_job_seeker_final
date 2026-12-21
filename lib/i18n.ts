@@ -136,6 +136,8 @@ export interface Dictionary {
     clearConfirm: string;
     clearedSuccess: string;
     deleteJob: string;
+    regionEu: string;
+    regionGlobal: string;
     statuses: Record<string, string>;
   };
   profile: {
@@ -175,6 +177,7 @@ export interface Dictionary {
     atsNamePlaceholder: string;
     addAtsBtn: string;
     atsAddedPrefix: string;
+    euPresetsLabel: string;
     inspectTitlePrefix: string;
     inspectTitleSuffix: string;
     inspectDesc: string;
@@ -398,6 +401,8 @@ export const translations: Record<Locale, Dictionary> = {
       clearConfirm: "Delete all saved jobs from your Radar? This cannot be undone.",
       clearedSuccess: "All old jobs cleared. Click Run AI Radar Scan to fetch fresh roles.",
       deleteJob: "Delete job",
+      regionEu: "EU Only",
+      regionGlobal: "Global",
       statuses: {
         new: "New",
         applied: "Applied",
@@ -452,6 +457,7 @@ export const translations: Record<Locale, Dictionary> = {
       atsNamePlaceholder: "Display label (optional)",
       addAtsBtn: "Add ATS Board",
       atsAddedPrefix: "Added ATS board",
+      euPresetsLabel: "Quick-add EU Finance boards:",
       inspectTitlePrefix: "Inspect",
       inspectTitleSuffix: "Tools",
       inspectDesc:
@@ -688,6 +694,8 @@ export const translations: Record<Locale, Dictionary> = {
       clearConfirm: "Удалить все найденные вакансии из радара? Это действие нельзя отменить.",
       clearedSuccess: "Старые вакансии удалены. Нажмите «Запустить ИИ-скан» для свежего поиска.",
       deleteJob: "Удалить вакансию",
+      regionEu: "Только ЕС",
+      regionGlobal: "Весь мир",
       statuses: {
         new: "Новая",
         applied: "Отклик",
@@ -742,6 +750,7 @@ export const translations: Record<Locale, Dictionary> = {
       atsNamePlaceholder: "Отображаемое название (необязательно)",
       addAtsBtn: "Добавить ATS-доску",
       atsAddedPrefix: "Добавлена ATS-доска",
+      euPresetsLabel: "Быстро добавить EU-доски:",
       inspectTitlePrefix: "Инспектор инструментов",
       inspectTitleSuffix: "",
       inspectDesc:
@@ -978,6 +987,8 @@ export const translations: Record<Locale, Dictionary> = {
       clearConfirm: "Radardagi barcha eski vakansiyalarni o'chirasizmi? Bu amalni ortga qaytarib bo'lmaydi.",
       clearedSuccess: "Eski vakansiyalar o'chirildi. Yangi qidiruv uchun «AI Radarni ishga tushirish» tugmasini bosing.",
       deleteJob: "Vakansiyani o'chirish",
+      regionEu: "Faqat Yevropa",
+      regionGlobal: "Global",
       statuses: {
         new: "Yangi",
         applied: "Yuborildi",
@@ -1032,6 +1043,7 @@ export const translations: Record<Locale, Dictionary> = {
       atsNamePlaceholder: "Ko'rinadigan nom (ixtiyoriy)",
       addAtsBtn: "ATS bazasini qo'shish",
       atsAddedPrefix: "ATS bazasi qo'shildi",
+      euPresetsLabel: "Yevropa moliya bazalarini tez qo'shish:",
       inspectTitlePrefix: "Vositalarni tekshirish:",
       inspectTitleSuffix: "",
       inspectDesc:

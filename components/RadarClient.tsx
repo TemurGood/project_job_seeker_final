@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Copy,
   ExternalLink,
+  Globe,
   Loader2,
   MapPin,
   Radar,
@@ -22,7 +23,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { TELEGRAM_CHANNEL_URL } from "@/lib/constants";
+import { isExplicitlyNonEu, TELEGRAM_CHANNEL_URL } from "@/lib/constants";
 import type { Job, JobStatus, Profile, UserMode } from "@/lib/types";
 
 const CATEGORIES = ["All", "IB", "M&A", "PE", "CorpFin", "VC"] as const;
@@ -58,6 +59,7 @@ export default function RadarClient({
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
 
   // Filters
+  const [region, setRegion] = useState<"eu" | "global">("eu");
   const [category, setCategory] = useState<string>("All");
   const [minScore, setMinScore] = useState<number>(0);
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -92,6 +94,9 @@ export default function RadarClient({
   const filteredJobs = useMemo(() => {
     const q = search.trim().toLowerCase();
     return jobs.filter((job) => {
+      if (region === "eu" && isExplicitlyNonEu(`${job.location} ${job.title}`)) {
+        return false;
+      }
       if (category !== "All" && job.category !== category) return false;
       if (job.match_score < minScore) return false;
       if (statusFilter !== "all" && job.status !== statusFilter) return false;
@@ -101,7 +106,7 @@ export default function RadarClient({
       }
       return true;
     });
-  }, [jobs, category, minScore, statusFilter, search]);
+  }, [jobs, region, category, minScore, statusFilter, search]);
 
   async function handleModeToggle(nextMode: UserMode) {
     if (nextMode === profile.mode) return;
@@ -126,7 +131,11 @@ export default function RadarClient({
     }, 2400);
 
     try {
-      const res = await fetch("/api/radar/scan", { method: "POST" });
+      const res = await fetch("/api/radar/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ region }),
+      });
       const data = await res.json();
 
       if (!res.ok) {
@@ -272,6 +281,33 @@ export default function RadarClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          {/* EU Only / Global Region Toggle */}
+          <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-1 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setRegion("eu")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
+                region === "eu"
+                  ? "bg-sky-500/20 text-sky-300"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <Globe className="h-3.5 w-3.5" />
+              {t.radar.regionEu}
+            </button>
+            <button
+              type="button"
+              onClick={() => setRegion("global")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
+                region === "global"
+                  ? "bg-slate-700 text-white"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              {t.radar.regionGlobal}
+            </button>
+          </div>
+
           {/* Candidate / Headhunter Toggle */}
           <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-1 text-xs font-medium">
             <button

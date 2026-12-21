@@ -83,12 +83,23 @@ export async function POST(request: Request) {
 
     const origin = new URL(request.url).origin;
 
+    let region: "eu" | "global" = "eu";
+    try {
+      const body = (await request.json()) as { region?: string };
+      if (body?.region === "global" || body?.region === "eu") {
+        region = body.region;
+      }
+    } catch {
+      // Optional JSON body — default to EU-only
+    }
+
     // 1. Scout Agent -> MCP Client -> /api/mcp
     const { scoutedJobs, rawCount, mcpErrors } = await runScoutAgent({
       sources: sourcesToScan,
       existingUrls,
       baseUrl: origin,
       maxJobs: 16,
+      region,
     });
 
     // 2. Scorer Agent -> Gemini 2.5 Flash

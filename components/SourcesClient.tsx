@@ -15,7 +15,11 @@ import {
   X,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { PLAN_LIMITS, SAMPLE_LINKEDIN_ALERT_EMAIL } from "@/lib/constants";
+import {
+  EU_ATS_PRESETS,
+  PLAN_LIMITS,
+  SAMPLE_LINKEDIN_ALERT_EMAIL,
+} from "@/lib/constants";
 import type { Profile, Source } from "@/lib/types";
 
 interface McpInspectionPayload {
@@ -178,6 +182,38 @@ export default function SourcesClient({
       setBanner({
         type: "success",
         text: `${t.sources.atsAddedPrefix}: "${cleanSlug}"`,
+      });
+    } catch (err) {
+      setBanner({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to add ATS board",
+      });
+    } finally {
+      setAddingAts(false);
+    }
+  }
+
+  async function handleQuickAddPreset(preset: (typeof EU_ATS_PRESETS)[number]) {
+    setBanner(null);
+    setAddingAts(true);
+    try {
+      const res = await fetch("/api/sources", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: preset.name,
+          type: preset.provider,
+          url_or_slug: preset.slug,
+          is_active: activeCount < maxActive,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not add preset board");
+
+      setSources((prev) => [...prev, data.source as Source]);
+      setBanner({
+        type: "success",
+        text: `${t.sources.atsAddedPrefix}: "${preset.slug}" (${preset.hub})`,
       });
     } catch (err) {
       setBanner({
@@ -445,6 +481,30 @@ export default function SourcesClient({
               )}
               {t.sources.addAtsBtn}
             </button>
+
+            <div className="border-t border-slate-800/80 pt-3">
+              <p className="mb-2 text-[11px] font-medium text-slate-400">
+                {t.sources.euPresetsLabel}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {EU_ATS_PRESETS.map((preset) => {
+                  const alreadyAdded = sources.some(
+                    (s) => s.url_or_slug.toLowerCase() === preset.slug
+                  );
+                  return (
+                    <button
+                      key={preset.slug}
+                      type="button"
+                      disabled={alreadyAdded || addingAts}
+                      onClick={() => handleQuickAddPreset(preset)}
+                      className="rounded-md border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[11px] font-medium text-sky-300 transition hover:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      + {preset.slug} ({preset.hub})
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </form>
       </div>
