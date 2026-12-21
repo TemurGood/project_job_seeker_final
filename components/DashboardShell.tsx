@@ -52,10 +52,10 @@ export default function DashboardShell({
         <div>
           <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-zinc-800/80">
             <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-300 bg-zinc-950 text-white dark:border-white/25 dark:bg-white/10 dark:text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-300 bg-zinc-950 text-white dark:border-zinc-400/25 dark:bg-zinc-300/10 dark:text-zinc-200">
                 <Target className="h-4 w-4" />
               </div>
-              <span className="text-base font-bold tracking-tight text-zinc-950 dark:text-white">
+              <span className="text-base font-bold tracking-tight text-zinc-950 dark:text-zinc-100">
                 FinSniper
                 <span className="text-zinc-500 dark:text-zinc-400">AI</span>
               </span>
@@ -68,7 +68,7 @@ export default function DashboardShell({
               <span
                 className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
                   profile.plan === "pro"
-                    ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+                    ? "bg-zinc-950 text-white dark:bg-zinc-300 dark:text-zinc-950"
                     : "border border-zinc-300 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                 }`}
               >
@@ -91,7 +91,7 @@ export default function DashboardShell({
                   href={item.href}
                   className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                     active
-                      ? "bg-zinc-950 text-white shadow-xs dark:bg-white dark:text-zinc-950"
+                      ? "bg-zinc-950 text-white shadow-xs dark:bg-zinc-300 dark:text-zinc-950"
                       : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-white"
                   }`}
                 >
@@ -113,7 +113,7 @@ export default function DashboardShell({
             href={TELEGRAM_CHANNEL_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 transition hover:border-zinc-400 hover:bg-zinc-100 dark:border-white/20 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
+            className="flex items-center justify-between rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 transition hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-400/25 dark:bg-zinc-300/5 dark:text-zinc-200 dark:hover:bg-zinc-300/10"
           >
             <span className="flex items-center gap-2">
               <Send className="h-3.5 w-3.5" />

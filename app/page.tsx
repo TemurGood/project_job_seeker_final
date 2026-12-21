@@ -44,11 +44,11 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/85 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#09090b]/85">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-zinc-950 text-white dark:border-white/25 dark:bg-white/10 dark:text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-zinc-950 text-white dark:border-zinc-400/25 dark:bg-zinc-300/10 dark:text-zinc-200">
               <Target className="h-5 w-5" />
             </div>
             <div>
-              <span className="text-lg font-bold tracking-tight text-zinc-950 dark:text-white">
+              <span className="text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-100">
                 FinSniper
                 <span className="text-zinc-500 dark:text-zinc-400">AI</span>
               </span>
@@ -81,7 +81,7 @@ export default function LandingPage() {
               href={TELEGRAM_CHANNEL_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-medium text-zinc-900 transition hover:text-zinc-600 dark:text-white dark:hover:text-zinc-300"
+              className="inline-flex items-center gap-1.5 font-medium text-zinc-900 transition hover:text-zinc-600 dark:text-zinc-100 dark:hover:text-zinc-300"
             >
               <Send className="h-3.5 w-3.5" />
               Telegram
@@ -94,7 +94,7 @@ export default function LandingPage() {
             {isLoggedIn ? (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-300 dark:text-zinc-950 dark:hover:bg-zinc-200"
               >
                 <LayoutDashboard className="h-4 w-4" />
                 {t.common.openDashboard}
@@ -109,7 +109,7 @@ export default function LandingPage() {
                 </Link>
                 <Link
                   href="/login?mode=signup"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-300 dark:text-zinc-950 dark:hover:bg-zinc-200"
                 >
                   {t.common.getStarted}
                   <ArrowRight className="h-4 w-4" />
@@ -129,7 +129,7 @@ export default function LandingPage() {
               <Sparkles className="h-3.5 w-3.5" />
               {t.landing.badge}
             </div>
-            <h1 className="text-4xl font-bold tracking-tight text-zinc-950 dark:text-white sm:text-6xl">
+            <h1 className="text-4xl font-bold tracking-tight text-zinc-950 dark:text-zinc-100 sm:text-6xl">
               {t.landing.heroTitlePrefix}
               <span className="underline decoration-zinc-400 decoration-2 underline-offset-8 dark:decoration-white/40">
                 {t.landing.heroTitleHighlight}
@@ -142,7 +142,7 @@ export default function LandingPage() {
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link
                 href={isLoggedIn ? "/dashboard" : "/login?mode=signup"}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-zinc-950/15 transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:shadow-white/10 dark:hover:bg-zinc-200 sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-zinc-950/15 transition hover:bg-zinc-800 dark:bg-zinc-300 dark:text-zinc-950 dark:shadow-white/10 dark:hover:bg-zinc-200 sm:w-auto"
               >
                 {isLoggedIn ? t.common.openDashboard : t.landing.ctaPrimary}
                 <ArrowRight className="h-4 w-4" />
@@ -151,7 +151,7 @@ export default function LandingPage() {
                 href={TELEGRAM_CHANNEL_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-7 py-3.5 text-sm font-semibold text-zinc-800 transition hover:border-zinc-500 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-white/50 dark:hover:text-white sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-7 py-3.5 text-sm font-semibold text-zinc-800 transition hover:border-zinc-500 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-400/50 dark:hover:text-white sm:w-auto"
               >
                 <Send className="h-4 w-4" />
                 {t.landing.ctaTelegram}
@@ -169,7 +169,7 @@ export default function LandingPage() {
                 <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
                   {stat.label}
                 </p>
-                <p className="mt-1 font-mono text-xl font-bold text-zinc-950 dark:text-white">
+                <p className="mt-1 font-mono text-xl font-bold text-zinc-950 dark:text-zinc-100">
                   {stat.value}
                 </p>
                 <p className="text-xs text-zinc-600 dark:text-zinc-400">
@@ -187,7 +187,7 @@ export default function LandingPage() {
           <p className="font-mono text-xs uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
             {t.landing.archEyebrow}
           </p>
-          <h2 className="mt-2 text-3xl font-bold text-zinc-950 dark:text-white">
+          <h2 className="mt-2 text-3xl font-bold text-zinc-950 dark:text-zinc-100">
             {t.landing.archTitle}
           </h2>
         </div>
@@ -198,12 +198,12 @@ export default function LandingPage() {
             return (
               <div
                 key={feat.title}
-                className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs transition hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-white/40"
+                className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs transition hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-400/40"
               >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-100 text-zinc-900 dark:border-white/20 dark:bg-white/10 dark:text-white">
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-100 text-zinc-900 dark:border-zinc-400/25 dark:bg-zinc-300/10 dark:text-zinc-200">
                   <Icon className="h-5 w-5" />
                 </div>
-                <h3 className="text-base font-semibold text-zinc-950 dark:text-white">
+                <h3 className="text-base font-semibold text-zinc-950 dark:text-zinc-100">
                   {feat.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
@@ -223,11 +223,11 @@ export default function LandingPage() {
         <div className="mx-auto max-w-7xl px-6">
           <div className="grid gap-8 md:grid-cols-2">
             <div className="rounded-2xl border border-zinc-300 bg-white p-8 shadow-xs dark:border-white/20 dark:bg-zinc-900/80">
-              <div className="inline-flex items-center gap-2 rounded-md bg-zinc-950 px-3 py-1 text-xs font-semibold text-white dark:bg-white/15 dark:text-white">
+              <div className="inline-flex items-center gap-2 rounded-md bg-zinc-950 px-3 py-1 text-xs font-semibold text-white dark:bg-white/15 dark:text-zinc-100">
                 <Briefcase className="h-3.5 w-3.5" />
                 {t.landing.candTag}
               </div>
-              <h3 className="mt-4 text-2xl font-bold text-zinc-950 dark:text-white">
+              <h3 className="mt-4 text-2xl font-bold text-zinc-950 dark:text-zinc-100">
                 {t.landing.candTitle}
               </h3>
               <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
@@ -236,7 +236,7 @@ export default function LandingPage() {
               <ul className="mt-6 space-y-2.5 text-sm text-zinc-700 dark:text-zinc-300">
                 {t.landing.candBullets.map((b) => (
                   <li key={b} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-950 dark:text-white" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-950 dark:text-zinc-100" />
                     {b}
                   </li>
                 ))}
@@ -248,7 +248,7 @@ export default function LandingPage() {
                 <Zap className="h-3.5 w-3.5" />
                 {t.landing.hhTag}
               </div>
-              <h3 className="mt-4 text-2xl font-bold text-zinc-950 dark:text-white">
+              <h3 className="mt-4 text-2xl font-bold text-zinc-950 dark:text-zinc-100">
                 {t.landing.hhTitle}
               </h3>
               <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
@@ -257,7 +257,7 @@ export default function LandingPage() {
               <ul className="mt-6 space-y-2.5 text-sm text-zinc-700 dark:text-zinc-300">
                 {t.landing.hhBullets.map((b) => (
                   <li key={b} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-950 dark:text-white" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-950 dark:text-zinc-100" />
                     {b}
                   </li>
                 ))}
@@ -273,7 +273,7 @@ export default function LandingPage() {
           <p className="font-mono text-xs uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
             {t.landing.pricingEyebrow}
           </p>
-          <h2 className="mt-2 text-3xl font-bold text-zinc-950 dark:text-white">
+          <h2 className="mt-2 text-3xl font-bold text-zinc-950 dark:text-zinc-100">
             {t.landing.pricingTitle}
           </h2>
         </div>
@@ -286,7 +286,7 @@ export default function LandingPage() {
                 {t.common.free}
               </span>
               <div className="mt-4 flex items-baseline gap-1">
-                <span className="font-mono text-4xl font-bold text-zinc-950 dark:text-white">
+                <span className="font-mono text-4xl font-bold text-zinc-950 dark:text-zinc-100">
                   $0
                 </span>
                 <span className="text-sm text-zinc-500 dark:text-zinc-400">
@@ -299,7 +299,7 @@ export default function LandingPage() {
               <ul className="mt-6 space-y-3 text-sm text-zinc-700 dark:text-zinc-300">
                 {t.landing.freeBullets.map((b) => (
                   <li key={b} className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-900 dark:text-white" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-900 dark:text-zinc-100" />
                     {b}
                   </li>
                 ))}
@@ -307,17 +307,17 @@ export default function LandingPage() {
             </div>
             <Link
               href={isLoggedIn ? "/dashboard" : "/login?mode=signup"}
-              className="mt-8 block w-full rounded-xl border border-zinc-300 bg-zinc-100 py-3 text-center text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700"
+              className="mt-8 block w-full rounded-xl border border-zinc-300 bg-zinc-100 py-3 text-center text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
             >
               {t.landing.freeCta}
             </Link>
           </div>
 
           {/* Pro Plan */}
-          <div className="relative flex flex-col justify-between rounded-2xl border-2 border-zinc-950 bg-white p-8 shadow-xl dark:border-white/50 dark:bg-zinc-900/90 dark:shadow-white/5">
+          <div className="relative flex flex-col justify-between rounded-2xl border-2 border-zinc-950 bg-white p-8 shadow-xl dark:border-zinc-400/35 dark:bg-zinc-900/90 dark:shadow-zinc-300/5">
             <div>
               <div className="flex items-center justify-between">
-                <span className="rounded-md bg-zinc-950 px-2.5 py-1 font-mono text-xs font-semibold text-white dark:bg-white dark:text-zinc-950">
+                <span className="rounded-md bg-zinc-950 px-2.5 py-1 font-mono text-xs font-semibold text-white dark:bg-zinc-300 dark:text-zinc-950">
                   {t.common.pro}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-300">
@@ -326,7 +326,7 @@ export default function LandingPage() {
                 </span>
               </div>
               <div className="mt-4 flex items-baseline gap-1">
-                <span className="font-mono text-4xl font-bold text-zinc-950 dark:text-white">
+                <span className="font-mono text-4xl font-bold text-zinc-950 dark:text-zinc-100">
                   $29
                 </span>
                 <span className="text-sm text-zinc-500 dark:text-zinc-400">
@@ -339,7 +339,7 @@ export default function LandingPage() {
               <ul className="mt-6 space-y-3 text-sm text-zinc-800 dark:text-zinc-200">
                 {t.landing.proBullets.map((b) => (
                   <li key={b} className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-950 dark:text-white" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-950 dark:text-zinc-100" />
                     {b}
                   </li>
                 ))}
@@ -347,7 +347,7 @@ export default function LandingPage() {
             </div>
             <Link
               href={isLoggedIn ? "/dashboard/billing" : "/login?mode=signup"}
-              className="mt-8 block w-full rounded-xl bg-zinc-950 py-3 text-center text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+              className="mt-8 block w-full rounded-xl bg-zinc-950 py-3 text-center text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-300 dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
               {t.landing.proCta}
             </Link>

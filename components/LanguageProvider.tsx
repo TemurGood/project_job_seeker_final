@@ -86,8 +86,8 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
           onClick={() => setLocale(loc)}
           className={`rounded-md px-2 py-1 font-mono font-semibold transition ${
             locale === loc
-              ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
-              : "text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+              ? "bg-zinc-900 text-zinc-100 dark:bg-zinc-300 dark:text-zinc-950"
+              : "text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
           }`}
         >
           {LOCALE_LABELS[loc]}

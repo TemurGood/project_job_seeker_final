@@ -107,21 +107,21 @@ export default function CustomCursor() {
 
   const ringClass =
     variant === "pointer"
-      ? "h-11 w-11 -ml-[22px] -mt-[22px] border-zinc-950/90 bg-zinc-950/10 shadow-[0_0_22px_rgba(0,0,0,0.18)] dark:border-white/95 dark:bg-white/12 dark:shadow-[0_0_24px_rgba(255,255,255,0.28)]"
+      ? "h-11 w-11 -ml-[22px] -mt-[22px] border-zinc-800/80 bg-zinc-800/10 shadow-[0_0_20px_rgba(0,0,0,0.14)] dark:border-zinc-300/80 dark:bg-zinc-300/10 dark:shadow-[0_0_22px_rgba(212,212,216,0.2)]"
       : variant === "pressed"
-        ? "h-8 w-8 -ml-4 -mt-4 border-zinc-950 bg-zinc-950/20 shadow-[0_0_16px_rgba(0,0,0,0.25)] dark:border-white dark:bg-white/25 dark:shadow-[0_0_22px_rgba(255,255,255,0.45)]"
+        ? "h-8 w-8 -ml-4 -mt-4 border-zinc-900 bg-zinc-900/20 shadow-[0_0_16px_rgba(0,0,0,0.2)] dark:border-zinc-200 dark:bg-zinc-300/20 dark:shadow-[0_0_18px_rgba(212,212,216,0.3)]"
         : variant === "text"
-          ? "h-7 w-1.5 -ml-[3px] -mt-3.5 rounded-full border-zinc-900/70 bg-zinc-900/15 dark:border-white/80 dark:bg-white/20"
-          : "h-7 w-7 -ml-3.5 -mt-3.5 border-zinc-900/40 bg-transparent dark:border-white/45";
+          ? "h-7 w-1.5 -ml-[3px] -mt-3.5 rounded-full border-zinc-800/70 bg-zinc-800/15 dark:border-zinc-300/70 dark:bg-zinc-300/15"
+          : "h-7 w-7 -ml-3.5 -mt-3.5 border-zinc-800/35 bg-transparent dark:border-zinc-400/40";
 
   const dotClass =
     variant === "pointer"
-      ? "h-2 w-2 -ml-1 -mt-1 bg-zinc-950 scale-125 dark:bg-white"
+      ? "h-2 w-2 -ml-1 -mt-1 bg-zinc-900 scale-125 dark:bg-zinc-200"
       : variant === "pressed"
-        ? "h-2.5 w-2.5 -ml-[5px] -mt-[5px] bg-zinc-950 scale-90 dark:bg-white"
+        ? "h-2.5 w-2.5 -ml-[5px] -mt-[5px] bg-zinc-900 scale-90 dark:bg-zinc-100"
         : variant === "text"
           ? "h-0 w-0 opacity-0"
-          : "h-1.5 w-1.5 -ml-[3px] -mt-[3px] bg-zinc-950 dark:bg-white";
+          : "h-1.5 w-1.5 -ml-[3px] -mt-[3px] bg-zinc-800 dark:bg-zinc-300";
 
   return (
     <div

@@ -76,10 +76,10 @@ function LoginForm() {
     <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/80 dark:shadow-2xl">
       <div className="mb-6 flex items-center justify-between gap-2">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-zinc-950 text-white dark:border-white/25 dark:bg-white/10 dark:text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-zinc-950 text-white dark:border-zinc-400/25 dark:bg-zinc-300/10 dark:text-zinc-200">
             <Target className="h-5 w-5" />
           </div>
-          <span className="text-lg font-bold text-zinc-950 dark:text-white">
+          <span className="text-lg font-bold text-zinc-950 dark:text-zinc-100">
             FinSniper<span className="text-zinc-500 dark:text-zinc-400">AI</span>
           </span>
         </Link>
@@ -89,7 +89,7 @@ function LoginForm() {
         </div>
       </div>
 
-      <h1 className="text-2xl font-bold text-zinc-950 dark:text-white">
+      <h1 className="text-2xl font-bold text-zinc-950 dark:text-zinc-100">
         {isSignUp ? t.login.titleSignUp : t.login.titleSignIn}
       </h1>
       <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
@@ -106,7 +106,7 @@ function LoginForm() {
           }}
           className={`rounded-md py-2 transition ${
             !isSignUp
-              ? "bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-white"
+              ? "bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-zinc-100"
               : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
           }`}
         >
@@ -121,7 +121,7 @@ function LoginForm() {
           }}
           className={`rounded-md py-2 transition ${
             isSignUp
-              ? "bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-white"
+              ? "bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-zinc-100"
               : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
           }`}
         >
@@ -155,7 +155,7 @@ function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="analyst@institution.com"
-              className="w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-3 text-sm text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-500 dark:focus:border-white"
+              className="w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-3 text-sm text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-zinc-400"
             />
           </div>
         </div>
@@ -173,7 +173,7 @@ function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={t.login.passwordPlaceholder}
-              className="w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-10 text-sm text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-500 dark:focus:border-white"
+              className="w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-10 text-sm text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-zinc-400"
             />
             <button
               type="button"
@@ -193,7 +193,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-300 dark:text-zinc-950 dark:hover:bg-zinc-200"
         >
           {loading ? (
             <>

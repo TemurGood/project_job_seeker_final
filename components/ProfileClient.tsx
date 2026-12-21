@@ -64,7 +64,7 @@ export default function ProfileClient({
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="border-b border-zinc-200 pb-5 dark:border-zinc-800/80">
-        <h1 className="text-2xl font-bold text-zinc-950 dark:text-white">
+        <h1 className="text-2xl font-bold text-zinc-950 dark:text-zinc-100">
           {t.profile.title}
         </h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
@@ -84,13 +84,13 @@ export default function ProfileClient({
               onClick={() => setMode("candidate")}
               className={`flex items-start gap-3 rounded-xl border p-4 text-left transition ${
                 mode === "candidate"
-                  ? "border-zinc-950 bg-zinc-100 dark:border-white dark:bg-white/10"
+                  ? "border-zinc-950 bg-zinc-100 dark:border-zinc-300/60 dark:bg-zinc-300/10"
                   : "border-zinc-200 bg-zinc-50 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-700"
               }`}
             >
-              <Briefcase className="mt-0.5 h-5 w-5 text-zinc-900 dark:text-white" />
+              <Briefcase className="mt-0.5 h-5 w-5 text-zinc-900 dark:text-zinc-100" />
               <div>
-                <p className="text-sm font-semibold text-zinc-950 dark:text-white">
+                <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
                   {t.profile.candTitle}
                 </p>
                 <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
@@ -104,13 +104,13 @@ export default function ProfileClient({
               onClick={() => setMode("recruiter")}
               className={`flex items-start gap-3 rounded-xl border p-4 text-left transition ${
                 mode === "recruiter"
-                  ? "border-zinc-950 bg-zinc-100 dark:border-white dark:bg-white/10"
+                  ? "border-zinc-950 bg-zinc-100 dark:border-zinc-300/60 dark:bg-zinc-300/10"
                   : "border-zinc-200 bg-zinc-50 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-700"
               }`}
             >
-              <Zap className="mt-0.5 h-5 w-5 text-zinc-900 dark:text-white" />
+              <Zap className="mt-0.5 h-5 w-5 text-zinc-900 dark:text-zinc-100" />
               <div>
-                <p className="text-sm font-semibold text-zinc-950 dark:text-white">
+                <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
                   {t.profile.hhTitle}
                 </p>
                 <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
@@ -131,7 +131,7 @@ export default function ProfileClient({
             value={targetRoles}
             onChange={(e) => setTargetRoles(e.target.value)}
             placeholder={t.profile.targetRolesPlaceholder}
-            className="mt-2.5 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-500 dark:focus:border-white"
+            className="mt-2.5 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-zinc-400"
           />
         </div>
 
@@ -153,7 +153,7 @@ export default function ProfileClient({
                     "Investment Banking Analyst, M&A Associate, Private Equity Associate, Corporate Development, Strategic Finance"
                   );
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-900 hover:bg-zinc-200 dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-900 hover:bg-zinc-200 dark:border-zinc-400/25 dark:bg-zinc-300/10 dark:text-zinc-200 dark:hover:bg-zinc-300/15"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 {t.profile.loadDemoCv}
@@ -180,7 +180,7 @@ export default function ProfileClient({
             value={cvText}
             onChange={(e) => setCvText(e.target.value)}
             placeholder={t.profile.cvPlaceholder}
-            className="mt-3 w-full rounded-lg border border-zinc-300 bg-zinc-50 p-3.5 font-mono text-xs leading-relaxed text-zinc-900 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-white"
+            className="mt-3 w-full rounded-lg border border-zinc-300 bg-zinc-50 p-3.5 font-mono text-xs leading-relaxed text-zinc-900 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-zinc-400"
           />
         </div>
 
@@ -191,7 +191,7 @@ export default function ProfileClient({
         )}
 
         {savedMsg && (
-          <div className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-4 py-3 text-xs text-zinc-900 dark:border-white/25 dark:bg-white/10 dark:text-white">
+          <div className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-4 py-3 text-xs text-zinc-900 dark:border-zinc-400/25 dark:bg-zinc-300/10 dark:text-zinc-200">
             <CheckCircle2 className="h-4 w-4" />
             {savedMsg}
           </div>
@@ -201,7 +201,7 @@ export default function ProfileClient({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+            className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-300 dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
             {saving ? (
               <>

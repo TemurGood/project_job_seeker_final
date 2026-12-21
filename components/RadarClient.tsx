@@ -37,7 +37,7 @@ const STATUS_OPTIONS: JobStatus[] = [
 
 function scoreBadgeStyle(score: number): string {
   if (score >= 8) {
-    return "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950";
+    return "border-zinc-950 bg-zinc-950 text-white dark:border-zinc-400/50 dark:bg-zinc-300 dark:text-zinc-950";
   }
   if (score >= 5) {
     return "border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300";
@@ -268,13 +268,13 @@ export default function RadarClient({
       <div className="flex flex-col gap-4 border-b border-zinc-200 pb-5 dark:border-zinc-800/80 xl:flex-row xl:items-center xl:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-100">
               {t.radar.title}
             </h1>
             <span
               className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold uppercase ${
                 profile.plan === "pro"
-                  ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+                  ? "bg-zinc-950 text-white dark:bg-zinc-300 dark:text-zinc-950"
                   : "border border-zinc-300 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
               }`}
             >
@@ -294,7 +294,7 @@ export default function RadarClient({
               onClick={() => setRegion("eu")}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
                 region === "eu"
-                  ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+                  ? "bg-zinc-950 text-white dark:bg-zinc-300 dark:text-zinc-950"
                   : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
               }`}
             >
@@ -306,7 +306,7 @@ export default function RadarClient({
               onClick={() => setRegion("global")}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
                 region === "global"
-                  ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+                  ? "bg-zinc-950 text-white dark:bg-zinc-300 dark:text-zinc-950"
                   : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
               }`}
             >
@@ -321,7 +321,7 @@ export default function RadarClient({
               onClick={() => handleModeToggle("candidate")}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
                 profile.mode === "candidate"
-                  ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+                  ? "bg-zinc-950 text-white dark:bg-zinc-300 dark:text-zinc-950"
                   : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
               }`}
             >
@@ -333,7 +333,7 @@ export default function RadarClient({
               onClick={() => handleModeToggle("recruiter")}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
                 profile.mode === "recruiter"
-                  ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+                  ? "bg-zinc-950 text-white dark:bg-zinc-300 dark:text-zinc-950"
                   : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
               }`}
             >
@@ -347,7 +347,7 @@ export default function RadarClient({
             href={TELEGRAM_CHANNEL_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-900 transition hover:border-zinc-500 dark:border-white/25 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
+            className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-900 transition hover:border-zinc-500 dark:border-zinc-400/25 dark:bg-zinc-300/5 dark:text-zinc-200 dark:hover:bg-zinc-300/10"
           >
             <Send className="h-3.5 w-3.5" />
             {t.common.telegramChannel}
@@ -381,7 +381,7 @@ export default function RadarClient({
             type="button"
             onClick={handleRunScan}
             disabled={scanning}
-            className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:bg-zinc-800 disabled:opacity-70 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+            className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:bg-zinc-800 disabled:opacity-70 dark:bg-zinc-300 dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
             {scanning ? (
               <>
@@ -454,7 +454,7 @@ export default function RadarClient({
             <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
               {kpi.label}
             </p>
-            <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-950 dark:text-white">
+            <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-950 dark:text-zinc-100">
               {kpi.value}
             </p>
           </div>
@@ -470,7 +470,7 @@ export default function RadarClient({
               onClick={() => setCategory(cat)}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 category === cat
-                  ? "bg-zinc-950 font-semibold text-white dark:bg-white dark:text-zinc-950"
+                  ? "bg-zinc-950 font-semibold text-white dark:bg-zinc-300 dark:text-zinc-950"
                   : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-700"
               }`}
             >
@@ -492,7 +492,7 @@ export default function RadarClient({
                 onClick={() => setMinScore(s.val)}
                 className={`rounded-md px-2.5 py-1 font-mono transition ${
                   minScore === s.val
-                    ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+                    ? "bg-zinc-950 text-white dark:bg-zinc-300 dark:text-zinc-950"
                     : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
                 }`}
               >
@@ -505,7 +505,7 @@ export default function RadarClient({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900 focus:border-zinc-950 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:focus:border-white"
+            className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900 focus:border-zinc-950 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:focus:border-zinc-400"
           >
             <option value="all">{t.radar.allStatuses}</option>
             {STATUS_OPTIONS.map((st) => (
@@ -523,7 +523,7 @@ export default function RadarClient({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t.radar.searchPlaceholder}
-              className="w-full rounded-lg border border-zinc-300 bg-white py-1.5 pl-8 pr-3 text-xs text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-white"
+              className="w-full rounded-lg border border-zinc-300 bg-white py-1.5 pl-8 pr-3 text-xs text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-zinc-400"
             />
           </div>
         </div>
@@ -533,7 +533,7 @@ export default function RadarClient({
       {filteredJobs.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-zinc-300 bg-white p-12 text-center dark:border-zinc-800 dark:bg-zinc-900/30">
           <Radar className="mx-auto h-10 w-10 text-zinc-400 dark:text-zinc-500" />
-          <h3 className="mt-4 text-base font-semibold text-zinc-950 dark:text-white">
+          <h3 className="mt-4 text-base font-semibold text-zinc-950 dark:text-zinc-100">
             {jobs.length === 0
               ? t.radar.emptyTitleFirst
               : t.radar.emptyTitleFiltered}
@@ -547,7 +547,7 @@ export default function RadarClient({
             <button
               onClick={handleRunScan}
               disabled={scanning}
-              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-300 dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
               <Radar className="h-4 w-4" />
               {t.radar.runScan}
@@ -563,7 +563,7 @@ export default function RadarClient({
                 setSelectedJob(job);
                 setOutreachError(null);
               }}
-              className="group cursor-pointer rounded-xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-zinc-400 hover:shadow-md dark:border-zinc-800/90 dark:bg-zinc-900/60 dark:hover:border-white/40 dark:hover:bg-zinc-900/90"
+              className="group cursor-pointer rounded-xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-zinc-400 hover:shadow-md dark:border-zinc-800/90 dark:bg-zinc-900/60 dark:hover:border-zinc-400/40 dark:hover:bg-zinc-900/90"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -575,13 +575,13 @@ export default function RadarClient({
                       {job.seniority}
                     </span>
                     {job.telegram_sent && (
-                      <span className="inline-flex items-center gap-1 rounded border border-zinc-300 bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-800 dark:border-white/20 dark:bg-white/10 dark:text-white">
+                      <span className="inline-flex items-center gap-1 rounded border border-zinc-300 bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-800 dark:border-zinc-400/25 dark:bg-zinc-300/10 dark:text-zinc-200">
                         <Send className="h-2.5 w-2.5" />
                         {t.radar.alerted}
                       </span>
                     )}
                   </div>
-                  <h3 className="mt-2 truncate text-base font-semibold text-zinc-950 group-hover:underline dark:text-white">
+                  <h3 className="mt-2 truncate text-base font-semibold text-zinc-950 group-hover:underline dark:text-zinc-100">
                     {job.title}
                   </h3>
                   <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400">
@@ -623,7 +623,7 @@ export default function RadarClient({
                   onChange={(e) =>
                     handleStatusChange(job.id, e.target.value as JobStatus)
                   }
-                  className="rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs text-zinc-800 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:focus:border-white"
+                  className="rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs text-zinc-800 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:focus:border-zinc-400"
                 >
                   {STATUS_OPTIONS.map((st) => (
                     <option key={st} value={st}>
@@ -647,7 +647,7 @@ export default function RadarClient({
                       setSelectedJob(job);
                       setOutreachError(null);
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-900 hover:underline dark:text-white"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-900 hover:underline dark:text-zinc-100"
                   >
                     {job.cover_letter
                       ? t.radar.viewOutreach
@@ -685,7 +685,7 @@ export default function RadarClient({
                     {selectedJob.category} · {selectedJob.seniority}
                   </span>
                 </div>
-                <h2 className="mt-2.5 text-xl font-bold text-zinc-950 dark:text-white">
+                <h2 className="mt-2.5 text-xl font-bold text-zinc-950 dark:text-zinc-100">
                   {selectedJob.title}
                 </h2>
                 <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
@@ -706,7 +706,7 @@ export default function RadarClient({
                 href={selectedJob.external_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 py-2 text-xs font-medium text-zinc-900 hover:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-white/50 dark:hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 py-2 text-xs font-medium text-zinc-900 hover:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-400/50 dark:hover:text-white"
               >
                 {t.radar.openPosting}
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -720,7 +720,7 @@ export default function RadarClient({
                     e.target.value as JobStatus
                   )
                 }
-                className="rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:focus:border-white"
+                className="rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:focus:border-zinc-400"
               >
                 {STATUS_OPTIONS.map((st) => (
                   <option key={st} value={st}>
@@ -742,7 +742,7 @@ export default function RadarClient({
             {/* AI Fit Analysis */}
             <div className="mt-6 space-y-4">
               <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/70">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-white">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
                   {t.radar.aiVerdictTitle}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200">
@@ -752,14 +752,14 @@ export default function RadarClient({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-white/15 dark:bg-white/[0.03]">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-white">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
                     {t.radar.strengthsTitle}
                   </h4>
                   <ul className="mt-2.5 space-y-2 text-xs text-zinc-700 dark:text-zinc-300">
                     {(selectedJob.strengths || []).length > 0 ? (
                       selectedJob.strengths.map((s, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-900 dark:text-white" />
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-900 dark:text-zinc-100" />
                           <span>{s}</span>
                         </li>
                       ))
@@ -793,7 +793,7 @@ export default function RadarClient({
             <div className="mt-6 border-t border-zinc-200 pt-6 dark:border-zinc-800">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-zinc-950 dark:text-white">
+                  <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
                     {profile.mode === "recruiter"
                       ? t.radar.outreachTitleHh
                       : t.radar.outreachTitleCand}
@@ -809,7 +809,7 @@ export default function RadarClient({
                   type="button"
                   onClick={() => handleGenerateOutreach(selectedJob)}
                   disabled={generatingOutreach}
-                  className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                  className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-300 dark:text-zinc-950 dark:hover:bg-zinc-200"
                 >
                   {generatingOutreach ? (
                     <>
