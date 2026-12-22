@@ -191,29 +191,30 @@ export async function syncGmailIntoRadar(params: {
     };
   }
 
-  // Parse every pulled Gmail email via MCP parse_linkedin_email_alert
+  // Parse pulled Gmail emails in parallel via MCP parse_linkedin_email_alert
   const allRawJobs: RawFeedJob[] = [];
   let totalParsed = 0;
 
-  for (const mail of emails.slice(0, maxEmails)) {
-    try {
-      const mcpRes = await callMcpTool<{ jobs: RawFeedJob[]; count: number }>(
+  const mcpResults = await Promise.all(
+    emails.slice(0, maxEmails).map((mail) =>
+      callMcpTool<{ jobs: RawFeedJob[]; count: number }>(
         "parse_linkedin_email_alert",
         {
           rawEmailText: mail.rawEmailText,
           subject: mail.subject || "LinkedIn Job Alert",
         },
         origin
-      );
-      totalParsed += mcpRes.count || 0;
-      for (const j of mcpRes.jobs || []) {
-        allRawJobs.push({
-          ...j,
-          source_id: emailSource?.id ?? null,
-        });
-      }
-    } catch {
-      // Skip malformed individual email
+      ).catch(() => ({ jobs: [], count: 0 }))
+    )
+  );
+
+  for (const mcpRes of mcpResults) {
+    totalParsed += mcpRes.count || 0;
+    for (const j of mcpRes.jobs || []) {
+      allRawJobs.push({
+        ...j,
+        source_id: emailSource?.id ?? null,
+      });
     }
   }
 
@@ -240,7 +241,7 @@ export async function syncGmailIntoRadar(params: {
     (existingJobs || []).map((j) => String(j.external_url))
   );
 
-  const uniqueRaw = deduplicateRawJobs(allRawJobs, existingUrls).slice(0, 16);
+  const uniqueRaw = deduplicateRawJobs(allRawJobs, existingUrls).slice(0, 10);
   if (uniqueRaw.length === 0) {
     return {
       bridgeConfigured: true,
@@ -275,51 +276,53 @@ export async function syncGmailIntoRadar(params: {
   let agencyCount = 0;
   let telegramSentCount = 0;
 
-  for (const job of scored) {
-    const { data: inserted, error } = await supabase
-      .from("jobs")
-      .upsert(
-        {
-          user_id: profile.id,
-          source_id: emailSource?.id ?? null,
-          external_url: job.external_url,
-          title: job.title,
-          company: job.company,
-          category: job.category,
-          seniority: job.seniority,
-          location: job.location,
-          raw_description: job.raw_description,
-          match_score: job.match_score,
-          match_verdict: job.match_verdict,
-          strengths: job.strengths,
-          gaps: job.gaps,
-          is_agency: Boolean(job.is_agency),
-          status: "new",
-        },
-        { onConflict: "user_id,external_url", ignoreDuplicates: true }
-      )
-      .select("id")
-      .maybeSingle();
+  await Promise.all(
+    scored.map(async (job) => {
+      const { data: inserted, error } = await supabase
+        .from("jobs")
+        .upsert(
+          {
+            user_id: profile.id,
+            source_id: emailSource?.id ?? null,
+            external_url: job.external_url,
+            title: job.title,
+            company: job.company,
+            category: job.category,
+            seniority: job.seniority,
+            location: job.location,
+            raw_description: job.raw_description,
+            match_score: job.match_score,
+            match_verdict: job.match_verdict,
+            strengths: job.strengths,
+            gaps: job.gaps,
+            is_agency: Boolean(job.is_agency),
+            status: "new",
+          },
+          { onConflict: "user_id,external_url", ignoreDuplicates: true }
+        )
+        .select("id")
+        .maybeSingle();
 
-    if (error || !inserted) continue;
-    insertedCount++;
-    if (job.is_agency) agencyCount++;
+      if (error || !inserted) return;
+      insertedCount++;
+      if (job.is_agency) agencyCount++;
 
-    if (job.match_score >= 8) {
-      const tg = await sendTelegramJobAlert(
-        job,
-        profile.mode,
-        profile.exclude_keywords || []
-      );
-      if (tg.sent) {
-        telegramSentCount++;
-        await supabase
-          .from("jobs")
-          .update({ telegram_sent: true })
-          .eq("id", inserted.id);
+      if (job.match_score >= 8) {
+        const tg = await sendTelegramJobAlert(
+          job,
+          profile.mode,
+          profile.exclude_keywords || []
+        );
+        if (tg.sent) {
+          telegramSentCount++;
+          await supabase
+            .from("jobs")
+            .update({ telegram_sent: true })
+            .eq("id", inserted.id);
+        }
       }
-    }
-  }
+    })
+  );
 
   return {
     bridgeConfigured: true,

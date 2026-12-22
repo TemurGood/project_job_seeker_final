@@ -85,24 +85,6 @@ export async function POST(request: Request) {
       // Optional JSON body — default to EU-only
     }
 
-    // Pull live LinkedIn Job Alerts from Gmail Bridge directly (fast ~1s pull, processed via MCP + AI)
-    let gmailInserted = 0;
-    let gmailSynced = false;
-    if (process.env.GMAIL_BRIDGE_URL?.trim().startsWith("https://")) {
-      const gmailRes = await syncGmailIntoRadar({
-        supabase,
-        profile,
-        origin,
-        forceRescan: true,
-        region,
-        maxEmails: 4,
-      });
-      if (!gmailRes.error) {
-        gmailSynced = true;
-        gmailInserted = gmailRes.insertedCount;
-      }
-    }
-
     // Enforce server-side plan cap on active RSS/ATS sources scanned
     const maxSources =
       profile.plan === "pro"
@@ -119,17 +101,38 @@ export async function POST(request: Request) {
       (existingJobs || []).map((j) => String(j.external_url))
     );
 
-    // 1. Scout Agent -> MCP Client -> /api/mcp
-    const { scoutedJobs, rawCount, mcpErrors } = await runScoutAgent({
+    // Run Gmail Bridge pull and RSS/ATS Scout Agent IN PARALLEL to stay well under Vercel timeout
+    const gmailPromise = process.env.GMAIL_BRIDGE_URL?.trim().startsWith(
+      "https://"
+    )
+      ? syncGmailIntoRadar({
+          supabase,
+          profile,
+          origin,
+          forceRescan: true,
+          region,
+          maxEmails: 3,
+        }).catch(() => null)
+      : Promise.resolve(null);
+
+    const scoutPromise = runScoutAgent({
       sources: sourcesToScan,
       existingUrls,
       baseUrl: origin,
-      maxJobs: 16,
+      maxJobs: 10,
       region,
       customAgencies: profile.custom_agencies || [],
     });
 
-    // 2. Scorer Agent -> Gemini 2.5 Flash
+    const [gmailRes, { scoutedJobs, rawCount, mcpErrors }] = await Promise.all([
+      gmailPromise,
+      scoutPromise,
+    ]);
+
+    const gmailSynced = Boolean(gmailRes && !gmailRes.error);
+    const gmailInserted = gmailRes && !gmailRes.error ? gmailRes.insertedCount : 0;
+
+    // 2. Scorer Agent -> Gemini 3.5 Flash
     const scoredJobs = await scoreJobsWithAgent({
       jobs: scoutedJobs,
       cvText: profile.cv_text,
@@ -137,57 +140,59 @@ export async function POST(request: Request) {
       mode: profile.mode,
     });
 
-    // 3. Persist jobs & send Telegram alerts for 8+ matches
+    // 3. Persist jobs & send Telegram alerts in parallel for 8+ matches
     let insertedCount = 0;
-    let highMatchCount = 0;
-    let telegramSentCount = 0;
+    let highMatchCount = gmailRes && !gmailRes.error ? 0 : 0;
+    let telegramSentCount =
+      gmailRes && !gmailRes.error ? gmailRes.telegramSentCount : 0;
 
-    for (const job of scoredJobs) {
-      const { data: inserted, error: insertError } = await supabase
-        .from("jobs")
-        .upsert(
-          {
-            user_id: user.id,
-            source_id: job.source_id ?? null,
-            external_url: job.external_url,
-            title: job.title,
-            company: job.company,
-            category: job.category,
-            seniority: job.seniority,
-            location: job.location,
-            raw_description: job.raw_description,
-            match_score: job.match_score,
-            match_verdict: job.match_verdict,
-            strengths: job.strengths,
-            gaps: job.gaps,
-            is_agency: Boolean(job.is_agency),
-            status: "new",
-          },
-          { onConflict: "user_id,external_url", ignoreDuplicates: true }
-        )
-        .select("*")
-        .maybeSingle();
+    await Promise.all(
+      scoredJobs.map(async (job) => {
+        const { data: inserted, error: insertError } = await supabase
+          .from("jobs")
+          .upsert(
+            {
+              user_id: user.id,
+              source_id: job.source_id ?? null,
+              external_url: job.external_url,
+              title: job.title,
+              company: job.company,
+              category: job.category,
+              seniority: job.seniority,
+              location: job.location,
+              raw_description: job.raw_description,
+              match_score: job.match_score,
+              match_verdict: job.match_verdict,
+              strengths: job.strengths,
+              gaps: job.gaps,
+              is_agency: Boolean(job.is_agency),
+              status: "new",
+            },
+            { onConflict: "user_id,external_url", ignoreDuplicates: true }
+          )
+          .select("id")
+          .maybeSingle();
 
-      if (insertError || !inserted) continue;
-      insertedCount++;
+        if (insertError || !inserted) return;
+        insertedCount++;
 
-      if (job.match_score >= 8) {
-        highMatchCount++;
-        // Send Telegram alert for 8+ matches (respecting exclude_keywords & Headhunter agency filter)
-        const tgRes = await sendTelegramJobAlert(
-          job,
-          profile.mode,
-          profile.exclude_keywords || []
-        );
-        if (tgRes.sent) {
-          telegramSentCount++;
-          await supabase
-            .from("jobs")
-            .update({ telegram_sent: true })
-            .eq("id", inserted.id);
+        if (job.match_score >= 8) {
+          highMatchCount++;
+          const tgRes = await sendTelegramJobAlert(
+            job,
+            profile.mode,
+            profile.exclude_keywords || []
+          );
+          if (tgRes.sent) {
+            telegramSentCount++;
+            await supabase
+              .from("jobs")
+              .update({ telegram_sent: true })
+              .eq("id", inserted.id);
+          }
         }
-      }
-    }
+      })
+    );
 
     const { count: gmailJobsCount } = await supabase
       .from("jobs")

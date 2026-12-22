@@ -51,9 +51,9 @@ export async function scoreJobsWithAgent(params: {
     }));
   }
 
-  // Score in batches of 8 to keep prompts fast, deterministic, and within token limits
+  // Score in batches of 12 to finish typical scans in a single Gemini call
   const results: Array<ScoutedJob & ScoredJobResult> = [];
-  const batchSize = 8;
+  const batchSize = 12;
 
   for (let i = 0; i < jobs.length; i += batchSize) {
     const batch = jobs.slice(i, i + batchSize);
