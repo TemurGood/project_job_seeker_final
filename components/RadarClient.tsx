@@ -17,6 +17,7 @@ import {
   Mail,
   MapPin,
   Radar,
+  RefreshCw,
   Search,
   Send,
   ShieldAlert,
@@ -132,6 +133,7 @@ export default function RadarClient({
 
   // Scan / Clear state
   const [scanning, setScanning] = useState(false);
+  const [syncingGmail, setSyncingGmail] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [togglingAgencyId, setTogglingAgencyId] = useState<string | null>(null);
   const [scanStageIdx, setScanStageIdx] = useState(0);
@@ -286,23 +288,25 @@ export default function RadarClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ region }),
       });
-      const data = await res.json();
+      const data = await safeParseJson(res);
 
       if (!res.ok) {
-        throw new Error(data.error || "Radar scan failed");
+        throw new Error(
+          typeof data.error === "string" ? data.error : "Radar scan failed"
+        );
       }
 
       setScanBanner({
         type: "success",
-        text: `MCP (${data.sourcesScanned}): ${data.rawCount} → ${data.insertedCount} new (${data.highMatchCount} score 8+, ${data.telegramSentCount} Telegram · ${data.gmailJobsCount || 0} Gmail/LinkedIn)`,
+        text: `MCP (${Number(data.sourcesScanned || 0)}): ${Number(data.rawCount || 0)} → ${Number(data.insertedCount || 0)} new (${Number(data.highMatchCount || 0)} score 8+, ${Number(data.telegramSentCount || 0)} Telegram · ${Number(data.gmailJobsCount || 0)} Gmail/LinkedIn)`,
       });
 
       router.refresh();
       const refreshRes = await fetch("/api/jobs/list");
       if (refreshRes.ok) {
-        const listData = await refreshRes.json();
+        const listData = await safeParseJson(refreshRes);
         if (Array.isArray(listData.jobs)) {
-          setJobs(listData.jobs);
+          setJobs(listData.jobs as Job[]);
         }
       }
     } catch (err) {
@@ -457,6 +461,62 @@ export default function RadarClient({
     }
   }
 
+  async function safeParseJson(res: Response): Promise<Record<string, unknown>> {
+    const raw = await res.text();
+    try {
+      return JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      const preview = raw
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 180);
+      throw new Error(
+        `Server returned non-JSON response (HTTP ${res.status}): ${preview || "Request timed out"}`
+      );
+    }
+  }
+
+  async function handleSyncGmailFromRadar() {
+    setSyncingGmail(true);
+    setScanBanner(null);
+    try {
+      const res = await fetch("/api/gmail/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ forceRescan: false }),
+      });
+      const data = await safeParseJson(res);
+      if (!res.ok) {
+        throw new Error(
+          typeof data.error === "string" ? data.error : "Gmail sync failed"
+        );
+      }
+
+      const refreshRes = await fetch("/api/jobs/list");
+      if (refreshRes.ok) {
+        const listData = await safeParseJson(refreshRes);
+        if (Array.isArray(listData.jobs)) {
+          setJobs(listData.jobs as Job[]);
+        }
+      }
+      router.refresh();
+
+      const noteText = typeof data.note === "string" ? ` — ${data.note}` : "";
+      setScanBanner({
+        type: "success",
+        text: `${t.sources.gmailSyncSuccess}: +${Number(data.newlyImported || 0)} new (${Number(data.gmailJobsCount || 0)} Gmail/LinkedIn)${noteText}`,
+      });
+    } catch (err) {
+      setScanBanner({
+        type: "error",
+        text: err instanceof Error ? err.message : "Gmail sync failed",
+      });
+    } finally {
+      setSyncingGmail(false);
+    }
+  }
+
   async function handleTestLinkedInEmail(e: React.FormEvent) {
     e.preventDefault();
     if (!emailBody.trim()) return;
@@ -472,19 +532,22 @@ export default function RadarClient({
           rawEmailText: emailBody,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Email parse failed");
+      const data = await safeParseJson(res);
+      if (!res.ok) {
+        throw new Error(
+          typeof data.error === "string" ? data.error : "Email parse failed"
+        );
+      }
 
       setEmailResult(
-        `MCP parse_linkedin_email_alert: ${data.parsedCount} → ${data.insertedCount} new (${data.agencyCount || 0} agency, ${data.telegramSentCount || 0} Telegram)`
+        `MCP parse_linkedin_email_alert: ${Number(data.parsedCount || 0)} → ${Number(data.insertedCount || 0)} new (${Number(data.agencyCount || 0)} agency, ${Number(data.telegramSentCount || 0)} Telegram)`
       );
 
-      // Immediately refresh radar jobs so newly imported Gmail/LinkedIn roles appear live
       const refreshRes = await fetch("/api/jobs/list");
       if (refreshRes.ok) {
-        const listData = await refreshRes.json();
+        const listData = await safeParseJson(refreshRes);
         if (Array.isArray(listData.jobs)) {
-          setJobs(listData.jobs);
+          setJobs(listData.jobs as Job[]);
         }
       }
       router.refresh();
@@ -937,6 +1000,39 @@ export default function RadarClient({
               <Radar className="h-4 w-4" />
               {t.radar.runScan}
             </button>
+          )}
+          {sourceOrigin === "gmail" && (
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleSyncGmailFromRadar}
+                disabled={syncingGmail}
+                className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-300 dark:text-zinc-950 dark:hover:bg-zinc-200"
+              >
+                {syncingGmail ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    {t.sources.gmailSyncing}
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    {t.sources.gmailSyncNow}
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmailModalOpen(true);
+                  setEmailResult(null);
+                }}
+                className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 hover:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-400"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                {t.radar.testEmailShort}
+              </button>
+            </div>
           )}
         </div>
       ) : (

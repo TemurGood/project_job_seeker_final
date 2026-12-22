@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const supabase = await createClient();
     const {
@@ -15,6 +15,14 @@ export async function POST() {
 
     if (authError || !user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    let forceRescan = false;
+    try {
+      const body = (await request.json()) as { forceRescan?: boolean };
+      forceRescan = Boolean(body?.forceRescan);
+    } catch {
+      // Optional JSON body
     }
 
     // Ensure the Gmail LinkedIn source exists in sources table
@@ -46,7 +54,7 @@ export async function POST() {
       return NextResponse.json(
         {
           error:
-            "GMAIL_BRIDGE_URL is not configured yet in Vercel Environment Variables. Deploy your Google Apps Script as a Web App and add GMAIL_BRIDGE_URL.",
+            "GMAIL_BRIDGE_URL is not configured in Vercel Environment Variables. Deploy your Google Apps Script as a Web App (Who has access: Anyone) and save its /exec URL as GMAIL_BRIDGE_URL.",
         },
         { status: 400 }
       );
@@ -59,29 +67,59 @@ export async function POST() {
       .ilike("external_url", "%linkedin.com%");
     const beforeCount = beforeCountRes.count || 0;
 
-    // Google Apps Script Web Apps return a 302 redirect to script.googleusercontent.com; fetch follows redirects cleanly
-    const bridgeRes = await fetch(bridgeUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-webhook-secret": process.env.EMAIL_WEBHOOK_SECRET?.trim() || "",
-      },
-      body: JSON.stringify({ userEmail: user.email }),
-      redirect: "follow",
-      signal: AbortSignal.timeout(45000),
-    });
-
-    if (!bridgeRes.ok) {
-      const errText = await bridgeRes.text().catch(() => "");
+    // Call Google Apps Script Web App
+    let bridgeRes: Response;
+    try {
+      bridgeRes = await fetch(bridgeUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-webhook-secret": process.env.EMAIL_WEBHOOK_SECRET?.trim() || "",
+        },
+        body: JSON.stringify({
+          userEmail: user.email,
+          forceRescan,
+        }),
+        redirect: "follow",
+        signal: AbortSignal.timeout(45000),
+      });
+    } catch (fetchErr) {
       return NextResponse.json(
         {
-          error: `Gmail Bridge returned HTTP ${bridgeRes.status}: ${errText.slice(
-            0,
-            180
-          )}`,
+          error: `Gmail Bridge request failed or timed out: ${
+            fetchErr instanceof Error ? fetchErr.message : "Network error"
+          }. Your Apps Script may still finish importing in the background — refresh Radar in 10 seconds.`,
+        },
+        { status: 504 }
+      );
+    }
+
+    const rawText = await bridgeRes.text().catch(() => "");
+    const contentType = bridgeRes.headers.get("content-type") || "";
+    const looksLikeHtml =
+      contentType.includes("text/html") ||
+      rawText.trimStart().startsWith("<!DOCTYPE") ||
+      rawText.trimStart().startsWith("<html");
+
+    if (!bridgeRes.ok || looksLikeHtml) {
+      const hint = looksLikeHtml
+        ? "Google Apps Script returned an HTML page instead of JSON. Make sure you deployed it as a Web App with 'Execute as: Me' and 'Who has access: Anyone', placed doPost(e) at top level (outside other functions), and copied the latest /exec URL into Vercel GMAIL_BRIDGE_URL."
+        : `Gmail Bridge returned HTTP ${bridgeRes.status}: ${rawText.slice(0, 180)}`;
+
+      return NextResponse.json(
+        {
+          error: hint,
+          bridgeStatus: bridgeRes.status,
         },
         { status: 502 }
       );
+    }
+
+    let bridgeJson: Record<string, unknown> | null = null;
+    try {
+      bridgeJson = JSON.parse(rawText) as Record<string, unknown>;
+    } catch {
+      // Non-JSON plain text ok response from Apps Script is tolerated
     }
 
     const afterCountRes = await supabase
@@ -90,11 +128,17 @@ export async function POST() {
       .eq("user_id", user.id)
       .ilike("external_url", "%linkedin.com%");
     const afterCount = afterCountRes.count || 0;
+    const newlyImported = Math.max(0, afterCount - beforeCount);
 
     return NextResponse.json({
       success: true,
       gmailJobsCount: afterCount,
-      newlyImported: Math.max(0, afterCount - beforeCount),
+      newlyImported,
+      bridgeResponse: bridgeJson,
+      note:
+        newlyImported === 0 && afterCount === 0
+          ? "Sync succeeded, but 0 new LinkedIn emails were imported. If you previously cleared Radar, remove the 'FinSniperSent' label in Gmail or check that USER_EMAIL in Apps Script matches this account."
+          : undefined,
       source: emailSource,
     });
   } catch (err) {

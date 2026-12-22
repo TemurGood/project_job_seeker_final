@@ -244,28 +244,48 @@ export default function SourcesClient({
     }
   }
 
+  async function safeParseJson(res: Response): Promise<Record<string, unknown>> {
+    const raw = await res.text();
+    try {
+      return JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      const preview = raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+      throw new Error(
+        `Server returned non-JSON response (HTTP ${res.status}): ${preview || "Timeout or invalid endpoint"}`
+      );
+    }
+  }
+
   async function handleSyncGmailNow() {
     setSyncingGmail(true);
     setBanner(null);
     try {
-      const res = await fetch("/api/gmail/sync", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gmail sync failed");
+      const res = await fetch("/api/gmail/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ forceRescan: false }),
+      });
+      const data = await safeParseJson(res);
+      if (!res.ok) {
+        throw new Error(
+          typeof data.error === "string" ? data.error : "Gmail sync failed"
+        );
+      }
 
       if (typeof data.gmailJobsCount === "number") {
         setGmailJobsCount(data.gmailJobsCount);
       }
-      if (data.source) {
+      if (data.source && typeof data.source === "object") {
+        const src = data.source as Source;
         setSources((prev) =>
-          prev.some((s) => s.id === data.source.id)
-            ? prev
-            : [...prev, data.source as Source]
+          prev.some((s) => s.id === src.id) ? prev : [...prev, src]
         );
       }
 
+      const noteText = typeof data.note === "string" ? ` — ${data.note}` : "";
       setBanner({
         type: "success",
-        text: `${t.sources.gmailSyncSuccess}: +${data.newlyImported || 0} new (${data.gmailJobsCount || 0} total Gmail/LinkedIn)`,
+        text: `${t.sources.gmailSyncSuccess}: +${Number(data.newlyImported || 0)} new (${Number(data.gmailJobsCount || 0)} total Gmail/LinkedIn)${noteText}`,
       });
     } catch (err) {
       setBanner({
