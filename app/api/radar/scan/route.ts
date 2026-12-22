@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { runScoutAgent } from "@/lib/agents/scout";
 import { scoreJobsWithAgent } from "@/lib/agents/scorer";
 import { PLAN_LIMITS } from "@/lib/constants";
+import { syncGmailIntoRadar } from "@/lib/gmail-ingest";
 import { createClient } from "@/lib/supabase/server";
 import { sendTelegramJobAlert } from "@/lib/telegram";
 import type { Profile, Source } from "@/lib/types";
@@ -72,23 +73,33 @@ export async function POST(request: Request) {
       );
     }
 
-    // Optional live Gmail Apps Script Web App trigger (if GMAIL_BRIDGE_URL is configured)
+    const origin = new URL(request.url).origin;
+
+    let region: "eu" | "global" = "eu";
+    try {
+      const body = (await request.json()) as { region?: string };
+      if (body?.region === "global" || body?.region === "eu") {
+        region = body.region;
+      }
+    } catch {
+      // Optional JSON body — default to EU-only
+    }
+
+    // Pull live LinkedIn Job Alerts from Gmail Bridge directly (fast ~1s pull, processed via MCP + AI)
+    let gmailInserted = 0;
     let gmailSynced = false;
-    const gmailBridgeUrl = process.env.GMAIL_BRIDGE_URL?.trim();
-    if (gmailBridgeUrl && gmailBridgeUrl.startsWith("https://")) {
-      try {
-        const bridgeRes = await fetch(gmailBridgeUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-webhook-secret": process.env.EMAIL_WEBHOOK_SECRET?.trim() || "",
-          },
-          body: JSON.stringify({ userEmail: profile.email }),
-          signal: AbortSignal.timeout(15000),
-        });
-        if (bridgeRes.ok) gmailSynced = true;
-      } catch {
-        // Non-fatal: continue scanning RSS & ATS sources
+    if (process.env.GMAIL_BRIDGE_URL?.trim().startsWith("https://")) {
+      const gmailRes = await syncGmailIntoRadar({
+        supabase,
+        profile,
+        origin,
+        forceRescan: true,
+        region,
+        maxEmails: 4,
+      });
+      if (!gmailRes.error) {
+        gmailSynced = true;
+        gmailInserted = gmailRes.insertedCount;
       }
     }
 
@@ -107,18 +118,6 @@ export async function POST(request: Request) {
     const existingUrls = new Set<string>(
       (existingJobs || []).map((j) => String(j.external_url))
     );
-
-    const origin = new URL(request.url).origin;
-
-    let region: "eu" | "global" = "eu";
-    try {
-      const body = (await request.json()) as { region?: string };
-      if (body?.region === "global" || body?.region === "eu") {
-        region = body.region;
-      }
-    } catch {
-      // Optional JSON body — default to EU-only
-    }
 
     // 1. Scout Agent -> MCP Client -> /api/mcp
     const { scoutedJobs, rawCount, mcpErrors } = await runScoutAgent({
@@ -198,13 +197,14 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      sourcesScanned: sourcesToScan.length + (hasGmailSource ? 1 : 0),
+      sourcesScanned: sourcesToScan.length + (hasGmailSource || gmailSynced ? 1 : 0),
       rawCount,
       newJobsAnalyzed: scoredJobs.length,
-      insertedCount,
+      insertedCount: insertedCount + gmailInserted,
       highMatchCount,
       telegramSentCount,
       gmailJobsCount: gmailJobsCount || 0,
+      gmailInserted,
       gmailSynced,
       mcpErrors,
       geminiConfigured: Boolean(

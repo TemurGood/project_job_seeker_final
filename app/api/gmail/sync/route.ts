@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { syncGmailIntoRadar } from "@/lib/gmail-ingest";
 import { createClient } from "@/lib/supabase/server";
+import type { Profile } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,129 +19,66 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    let forceRescan = false;
-    try {
-      const body = (await request.json()) as { forceRescan?: boolean };
-      forceRescan = Boolean(body?.forceRescan);
-    } catch {
-      // Optional JSON body
-    }
-
-    // Ensure the Gmail LinkedIn source exists in sources table
-    let { data: emailSource } = await supabase
-      .from("sources")
+    const { data: profileData } = await supabase
+      .from("profiles")
       .select("*")
-      .eq("user_id", user.id)
-      .eq("type", "linkedin_email")
-      .limit(1)
-      .maybeSingle();
+      .eq("id", user.id)
+      .single();
 
-    if (!emailSource) {
-      const { data: created } = await supabase
-        .from("sources")
-        .insert({
-          user_id: user.id,
-          name: "Gmail — LinkedIn Job Alerts",
-          type: "linkedin_email",
-          url_or_slug: "gmail:linkedin-alerts",
-          is_active: true,
-        })
-        .select("*")
-        .maybeSingle();
-      emailSource = created;
+    if (!profileData) {
+      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
     }
 
-    const bridgeUrl = process.env.GMAIL_BRIDGE_URL?.trim();
-    if (!bridgeUrl || !bridgeUrl.startsWith("https://")) {
-      return NextResponse.json(
-        {
-          error:
-            "GMAIL_BRIDGE_URL is not configured in Vercel Environment Variables. Deploy your Google Apps Script as a Web App (Who has access: Anyone) and save its /exec URL as GMAIL_BRIDGE_URL.",
-        },
-        { status: 400 }
-      );
-    }
-
-    const beforeCountRes = await supabase
-      .from("jobs")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .ilike("external_url", "%linkedin.com%");
-    const beforeCount = beforeCountRes.count || 0;
-
-    // Call Google Apps Script Web App
-    let bridgeRes: Response;
+    let forceRescan = true;
+    let region: "eu" | "global" = "global";
     try {
-      bridgeRes = await fetch(bridgeUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-webhook-secret": process.env.EMAIL_WEBHOOK_SECRET?.trim() || "",
-        },
-        body: JSON.stringify({
-          userEmail: user.email,
-          forceRescan,
-        }),
-        redirect: "follow",
-        signal: AbortSignal.timeout(45000),
-      });
-    } catch (fetchErr) {
-      return NextResponse.json(
-        {
-          error: `Gmail Bridge request failed or timed out: ${
-            fetchErr instanceof Error ? fetchErr.message : "Network error"
-          }. Your Apps Script may still finish importing in the background — refresh Radar in 10 seconds.`,
-        },
-        { status: 504 }
-      );
-    }
-
-    const rawText = await bridgeRes.text().catch(() => "");
-    const contentType = bridgeRes.headers.get("content-type") || "";
-    const looksLikeHtml =
-      contentType.includes("text/html") ||
-      rawText.trimStart().startsWith("<!DOCTYPE") ||
-      rawText.trimStart().startsWith("<html");
-
-    if (!bridgeRes.ok || looksLikeHtml) {
-      const hint = looksLikeHtml
-        ? "Google Apps Script returned an HTML page instead of JSON. Make sure you deployed it as a Web App with 'Execute as: Me' and 'Who has access: Anyone', placed doPost(e) at top level (outside other functions), and copied the latest /exec URL into Vercel GMAIL_BRIDGE_URL."
-        : `Gmail Bridge returned HTTP ${bridgeRes.status}: ${rawText.slice(0, 180)}`;
-
-      return NextResponse.json(
-        {
-          error: hint,
-          bridgeStatus: bridgeRes.status,
-        },
-        { status: 502 }
-      );
-    }
-
-    let bridgeJson: Record<string, unknown> | null = null;
-    try {
-      bridgeJson = JSON.parse(rawText) as Record<string, unknown>;
+      const body = (await request.json()) as {
+        forceRescan?: boolean;
+        region?: string;
+      };
+      if (typeof body?.forceRescan === "boolean") {
+        forceRescan = body.forceRescan;
+      }
+      if (body?.region === "eu" || body?.region === "global") {
+        region = body.region;
+      }
     } catch {
-      // Non-JSON plain text ok response from Apps Script is tolerated
+      // Defaults: forceRescan = true so clicking "Sync Gmail Now" always pulls recent LinkedIn emails into the site
     }
 
-    const afterCountRes = await supabase
-      .from("jobs")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .ilike("external_url", "%linkedin.com%");
-    const afterCount = afterCountRes.count || 0;
-    const newlyImported = Math.max(0, afterCount - beforeCount);
+    const origin = new URL(request.url).origin;
+    const result = await syncGmailIntoRadar({
+      supabase,
+      profile: profileData as Profile,
+      origin,
+      forceRescan,
+      region,
+      maxEmails: 5,
+    });
+
+    if (result.error) {
+      return NextResponse.json(
+        {
+          error: result.error,
+          bridgeStatus: result.bridgeStatus,
+        },
+        { status: result.bridgeConfigured ? 502 : 400 }
+      );
+    }
 
     return NextResponse.json({
       success: true,
-      gmailJobsCount: afterCount,
-      newlyImported,
-      bridgeResponse: bridgeJson,
+      emailsFetched: result.emailsFetched,
+      parsedCount: result.parsedCount,
+      newlyImported: result.insertedCount,
+      agencyCount: result.agencyCount,
+      telegramSentCount: result.telegramSentCount,
+      gmailJobsCount: result.gmailJobsCount,
+      source: result.source,
       note:
-        newlyImported === 0 && afterCount === 0
-          ? "Sync succeeded, but 0 new LinkedIn emails were imported. If you previously cleared Radar, remove the 'FinSniperSent' label in Gmail or check that USER_EMAIL in Apps Script matches this account."
+        result.insertedCount === 0 && result.gmailJobsCount === 0
+          ? "Gmail bridge responded OK, but returned 0 LinkedIn job alert emails. Update doPost(e) in Google Apps Script to return { ok: true, emails: [...] } and redeploy as a new version."
           : undefined,
-      source: emailSource,
     });
   } catch (err) {
     return NextResponse.json(

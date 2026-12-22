@@ -484,7 +484,7 @@ export default function RadarClient({
       const res = await fetch("/api/gmail/sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ forceRescan: false }),
+        body: JSON.stringify({ forceRescan: true, region }),
       });
       const data = await safeParseJson(res);
       if (!res.ok) {
